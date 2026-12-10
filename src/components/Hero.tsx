@@ -5,7 +5,7 @@ function NetworkVisual() {
   return (
     <div className="relative mx-auto aspect-square w-full max-w-lg" aria-hidden="true">
       <div className="absolute left-1/2 top-1/2 h-[55%] w-[55%] -translate-x-1/2 -translate-y-1/2 animate-pulse-glow rounded-full bg-brand-500/25 blur-3xl" />
-      <div className="absolute right-[12%] top-[15%] h-[30%] w-[30%] animate-pulse-glow rounded-full bg-coral-500/20 blur-3xl" />
+      <div className="absolute right-[12%] top-[15%] h-[30%] w-[30%] animate-pulse-glow rounded-full bg-brand-500/20 blur-3xl" />
 
       <div className="section-ring absolute inset-0 rounded-full opacity-40 [mask-image:radial-gradient(circle_at_center,black,transparent_72%)]" />
 
@@ -13,11 +13,11 @@ function NetworkVisual() {
         <defs>
           <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#28c9c4" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#ff7279" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#008f8c" stopOpacity="0.35" />
           </linearGradient>
           <linearGradient id="nodeFill" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#28c9c4" />
-            <stop offset="100%" stopColor="#ff7279" />
+            <stop offset="100%" stopColor="#007d7b" />
           </linearGradient>
           <radialGradient id="coreFill" cx="0.4" cy="0.35" r="0.9">
             <stop offset="0%" stopColor="#e2f1ef" />
@@ -90,7 +90,7 @@ function NetworkVisual() {
             width="8"
             height="8"
             fill="none"
-            stroke="#ff7279"
+            stroke="#008f8c"
             strokeWidth="1.2"
             opacity="0.7"
             transform={`rotate(45 ${cx} ${cy})`}
@@ -115,7 +115,7 @@ export function Hero() {
     <section id="home" className="relative overflow-hidden pb-20 pt-36 sm:pt-44">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute -top-40 left-1/2 h-[34rem] w-[60rem] -translate-x-1/2 rounded-full bg-brand-500/12 blur-3xl" />
-        <div className="absolute right-[-10rem] top-1/3 h-[26rem] w-[26rem] rounded-full bg-coral-600/10 blur-3xl" />
+        <div className="absolute right-[-10rem] top-1/3 h-[26rem] w-[26rem] rounded-full bg-brand-600/10 blur-3xl" />
         <div className="section-ring absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black_10%,transparent_75%)]" />
       </div>
 

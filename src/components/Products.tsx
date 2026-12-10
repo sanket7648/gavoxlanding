@@ -1,8 +1,14 @@
+import { useEffect, useRef, useState } from 'react';
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   ArrowUpRight,
   Building2,
   Radio,
   Bot,
+  type LucideIcon,
 } from 'lucide-react';
 import { Reveal } from './Reveal';
 import { Section } from './Section';
@@ -11,10 +17,9 @@ interface Product {
   name: string;
   url: string;
   description: string;
-  icon: typeof Building2;
-  initial: string;
-  identityClass: string;
+  icon: LucideIcon;
   tag: string;
+  highlight: string;
   logo?: string;
   logoClassName?: string;
 }
@@ -24,12 +29,10 @@ const PRODUCTS: Product[] = [
     name: 'Nestni',
     url: 'https://nestni.com',
     description:
-      'A modern property management platform designed to simplify property operations, tenant management, rental workflows, and property administration.',
+      'Manage property operations, tenant relationships, and rental workflows in one streamlined platform.',
     icon: Building2,
-    initial: 'N',
-    identityClass:
-      'from-emerald-400 to-teal-600 shadow-emerald-500/25 border-emerald-400/25',
     tag: 'PropTech',
+    highlight: 'Property operations, simplified',
     logo: '/nestni.png',
     logoClassName: 'h-12 w-12',
   },
@@ -37,40 +40,219 @@ const PRODUCTS: Product[] = [
     name: 'ConnectRTC',
     url: 'https://connectrtc.com',
     description:
-      'A digital platform focused on real-time communication and connectivity solutions.',
+      'Real-time communication and connectivity solutions designed to keep people and teams connected.',
     icon: Radio,
-    initial: 'C',
-    identityClass:
-      'from-brand-400 to-blue-600 shadow-brand-500/25 border-brand-400/25',
     tag: 'Real-Time Communication',
+    highlight: 'Built for real-time connection',
   },
   {
     name: 'FXBotify',
     url: 'https://fxbotify.com',
     description:
-      'A platform dedicated to forex trading automation and technology-driven trading solutions.',
+      'Forex trading automation and technology designed to support more consistent trading workflows.',
     icon: Bot,
-    initial: 'F',
-    identityClass:
-      'from-amber-400 to-orange-600 shadow-amber-500/25 border-amber-400/25',
     tag: 'Trading Automation',
+    highlight: 'Smarter trading workflows',
     logo: '/fxbot.png',
     logoClassName: 'h-12 w-28',
   },
 ];
 
+const STEP_ANGLE = 0.44;
+const WHEEL_DELTA_THRESHOLD = 48;
+const WHEEL_LOCK_MS = 140;
+const DRAG_PIXELS_PER_STEP = 112;
+const INFINITE_LOOP = true;
+
+function wrapIndex(index: number, length: number) {
+  return ((index % length) + length) % length;
+}
+
+function shortestDelta(index: number, position: number, length: number) {
+  return ((((index - position + length / 2) % length) + length) % length) - length / 2;
+}
+
+function nearestPosition(index: number, position: number, length: number) {
+  return position + shortestDelta(index, position, length);
+}
+
 export function Products() {
+  const [currentPos, setCurrentPos] = useState(0);
+  const [targetPos, setTargetPos] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const currentPosRef = useRef(0);
+  const targetPosRef = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const wheelAccumulatorRef = useRef(0);
+  const wheelLockedRef = useRef(false);
+  const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startY: number;
+    startPosition: number;
+    lastPosition: number;
+    lastTime: number;
+    velocity: number;
+  } | null>(null);
+  const productCount = PRODUCTS.length;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => setReducedMotion(mediaQuery.matches);
+    updateMotionPreference();
+    mediaQuery.addEventListener('change', updateMotionPreference);
+    return () => mediaQuery.removeEventListener('change', updateMotionPreference);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      currentPosRef.current = targetPosRef.current;
+      setCurrentPos(targetPosRef.current);
+      return;
+    }
+
+    let frame = 0;
+    const animate = () => {
+      const difference = targetPosRef.current - currentPosRef.current;
+      if (Math.abs(difference) < 0.001) {
+        currentPosRef.current = targetPosRef.current;
+        setCurrentPos(targetPosRef.current);
+        return;
+      }
+
+      currentPosRef.current += difference * 0.12;
+      setCurrentPos(currentPosRef.current);
+      frame = window.requestAnimationFrame(animate);
+    };
+
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
+  }, [targetPos, reducedMotion]);
+
+  useEffect(
+    () => () => {
+      if (wheelTimerRef.current) window.clearTimeout(wheelTimerRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      if (wheelLockedRef.current || Math.abs(event.deltaY) < 1) return;
+
+      wheelAccumulatorRef.current += event.deltaY;
+      if (Math.abs(wheelAccumulatorRef.current) < WHEEL_DELTA_THRESHOLD) return;
+
+      const direction = wheelAccumulatorRef.current > 0 ? 1 : -1;
+      wheelAccumulatorRef.current = 0;
+      wheelLockedRef.current = true;
+      const nextPosition = targetPosRef.current + direction;
+      const boundedPosition = INFINITE_LOOP
+        ? nextPosition
+        : Math.max(0, Math.min(productCount - 1, nextPosition));
+      targetPosRef.current = boundedPosition;
+      setTargetPos(boundedPosition);
+      wheelTimerRef.current = setTimeout(() => {
+        wheelLockedRef.current = false;
+      }, WHEEL_LOCK_MS);
+    };
+
+    stage.addEventListener('wheel', handleWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handleWheel);
+  }, [productCount]);
+
+  const moveTo = (position: number) => {
+    const nextPosition = INFINITE_LOOP
+      ? position
+      : Math.max(0, Math.min(productCount - 1, position));
+    targetPosRef.current = nextPosition;
+    setTargetPos(nextPosition);
+  };
+
+  const step = (direction: number) => {
+    moveTo(targetPosRef.current + direction);
+  };
+
+  const selectProduct = (index: number) => {
+    moveTo(
+      INFINITE_LOOP
+        ? nearestPosition(index, targetPosRef.current, productCount)
+        : index,
+    );
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('a, button')) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startPosition: targetPosRef.current,
+      lastPosition: targetPosRef.current,
+      lastTime: performance.now(),
+      velocity: 0,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    event.preventDefault();
+    const now = performance.now();
+    const nextPosition =
+      drag.startPosition + (drag.startY - event.clientY) / DRAG_PIXELS_PER_STEP;
+    const elapsed = Math.max(now - drag.lastTime, 1);
+    drag.velocity = (nextPosition - drag.lastPosition) / elapsed;
+    drag.lastPosition = nextPosition;
+    drag.lastTime = now;
+    moveTo(nextPosition);
+  };
+
+  const finishDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    dragRef.current = null;
+    setDragging(false);
+    const inertia = Math.max(-1.2, Math.min(1.2, drag.velocity * 180));
+    const destination = Math.round(targetPosRef.current + inertia);
+    moveTo(destination);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      step(1);
+      event.currentTarget.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      step(-1);
+      event.currentTarget.focus();
+    }
+  };
+
+  const activeIndex = wrapIndex(Math.round(currentPos), productCount);
+
   return (
-    <Section id="products" className="overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0 -z-10"
-        aria-hidden="true"
-      >
-        <div className="absolute left-1/2 top-0 h-[26rem] w-[50rem] -translate-x-1/2 rounded-full bg-coral-600/8 blur-3xl" />
+    <Section id="products" className="min-h-[85vh] overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute left-1/2 top-0 h-[26rem] w-[50rem] -translate-x-1/2 rounded-full bg-brand-500/10 blur-3xl" />
       </div>
 
       <Reveal className="mx-auto max-w-2xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">Our Products</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">
+          Our Products
+        </p>
         <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Products Built to Make a Difference.
         </h2>
@@ -79,64 +261,186 @@ export function Products() {
         </p>
       </Reveal>
 
-      <div className="mt-14 grid gap-6 lg:grid-cols-3">
-        {PRODUCTS.map((product, i) => (
-          <Reveal key={product.name} delay={i * 120}>
-            <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink-700/60 bg-white/80 p-8 transition-all duration-300 hover:-translate-y-1.5 hover:border-ink-700/80 hover:shadow-2xl hover:shadow-slate-900/10">
-              <div
-                className={`pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-gradient-to-br ${product.identityClass} opacity-[0.08] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.18]`}
-                aria-hidden="true"
-              />
-
-              <div className="relative flex items-start justify-between">
-                {product.logo ? (
-                  <div
-                    className={`flex h-14 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white px-2 shadow-lg ${product.logoClassName ?? ''}`}
-                    aria-hidden="true"
-                  >
-                    <img
-                      src={product.logo}
-                      alt=""
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <span
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${product.identityClass} font-display text-xl font-bold text-slate-900 shadow-lg`}
-                    aria-hidden="true"
-                  >
-                    {product.initial}
-                  </span>
-                )}
-                <span
-                  className={`rounded-full border ${product.identityClass} bg-ink-800/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-700`}
-                >
-                  {product.tag}
-                </span>
-              </div>
-
-              <h3 className="relative mt-6 font-display text-2xl font-bold tracking-tight text-slate-900">
-                {product.name}
-              </h3>
-              <p className="relative mt-3 flex-1 text-sm leading-relaxed text-slate-600">
-                {product.description}
-              </p>
-
-              <a
-                href={product.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`relative mt-7 inline-flex items-center justify-between gap-2 rounded-xl border ${product.identityClass} bg-ink-800/60 px-5 py-3 text-sm font-semibold text-slate-900 transition-all duration-300 hover:shadow-lg`}
+      <div
+        className="mt-12"
+        role="region"
+        aria-label="Gavox Global products"
+        aria-roledescription="carousel"
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+      >
+        <div
+          className="mb-6 flex gap-2 overflow-x-auto pb-2 md:hidden"
+          role="group"
+          aria-label="Choose a product"
+        >
+          {PRODUCTS.map((product, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={product.name}
+                type="button"
+                onClick={() => selectProduct(index)}
+                aria-pressed={isActive}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${
+                  isActive
+                    ? 'border-brand-400 bg-brand-500 text-white'
+                    : 'border-ink-700 bg-white/70 text-slate-600 hover:border-brand-400/50'
+                }`}
               >
-                <span>Explore {product.name}</span>
-                <ArrowUpRight
-                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-            </article>
-          </Reveal>
-        ))}
+                {product.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid items-center gap-8 md:grid-cols-[0.38fr_0.62fr] md:gap-4 lg:gap-8">
+          <div
+            className="relative hidden h-[34rem] overflow-hidden md:block"
+            aria-label="Product names"
+          >
+            <div className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-gradient-to-r from-brand-400/35 via-brand-400/10 to-transparent" />
+            {PRODUCTS.map((product, index) => {
+              const delta = shortestDelta(index, currentPos, productCount);
+              const distance = Math.abs(delta);
+              const scale = Math.max(0.82, 1 - distance * 0.12);
+              const opacity = Math.max(0.16, 1 - distance * 0.58);
+              const curveX = Math.sign(delta) * (1 - Math.cos(distance * 0.38)) * 70;
+              const isActive = index === activeIndex;
+
+              return (
+                <button
+                  key={product.name}
+                  type="button"
+                  onClick={() => selectProduct(index)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`absolute left-0 top-1/2 flex w-full items-center gap-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 ${
+                    isActive ? 'text-brand-600' : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                  style={{
+                    transform: `translate3d(${curveX}px, calc(-50% + ${delta * 84}px), 0) scale(${scale})`,
+                    opacity,
+                    zIndex: 10 - Math.round(distance),
+                  }}
+                >
+                  <span
+                    className={`h-2.5 w-2.5 shrink-0 rounded-full transition-all ${
+                      isActive ? 'scale-100 bg-brand-500 shadow-[0_0_16px_rgba(0,165,165,0.65)]' : 'scale-75 bg-slate-300'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="font-display text-2xl font-bold tracking-tight lg:text-3xl">
+                    {product.name}
+                  </span>
+                  {isActive && (
+                    <span className="ml-auto h-8 w-1 rounded-full bg-brand-500" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            ref={stageRef}
+            className={`relative h-[32rem] select-none touch-none [perspective:1200px] md:h-[36rem] ${
+              dragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+            aria-label="Product cards; scroll, drag, or use the arrow keys to navigate"
+          >
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[28rem] -translate-y-1/2 rounded-full bg-brand-500/[0.06] blur-3xl" />
+            <div className="pointer-events-none absolute inset-x-[8%] top-1/2 h-px bg-gradient-to-r from-transparent via-brand-400/25 to-transparent" />
+
+            {PRODUCTS.map((product, index) => {
+              const delta = shortestDelta(index, currentPos, productCount);
+              const distance = Math.abs(delta);
+              const theta = delta * STEP_ANGLE;
+              const radiusY = 350;
+              const y = Math.sin(theta) * radiusY;
+              const x = (Math.cos(theta) - 1) * 112;
+              const z = (Math.cos(theta) - 1) * 340;
+              const rotation = reducedMotion ? 0 : -theta * (180 / Math.PI) * 0.65;
+              const scale = Math.max(0.68, 1 - distance * 0.085);
+              const opacity = distance > 2.6 ? 0 : Math.max(0.18, 1 - distance * 0.48);
+              const isActive = index === activeIndex;
+              const Icon = product.icon;
+
+              return (
+                <article
+                  key={product.name}
+                  aria-label={`${product.name}, product ${index + 1} of ${productCount}`}
+                  aria-roledescription="slide"
+                  aria-current={isActive ? 'true' : undefined}
+                  aria-hidden={distance > 2.6}
+                  onClick={(event) => {
+                    if (event.target instanceof Element && event.target.closest('a')) return;
+                    selectProduct(index);
+                  }}
+                  className={`absolute left-1/2 top-1/2 w-[min(100%,36rem)] overflow-hidden rounded-3xl border bg-white/95 p-6 shadow-2xl shadow-slate-900/10 transition-[border-color,box-shadow] duration-300 sm:p-8 ${
+                    isActive
+                      ? 'border-brand-400/60 shadow-brand-500/15'
+                      : 'border-ink-700/80'
+                  }`}
+                  style={{
+                    transform: `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateX(${rotation}deg) scale(${scale})`,
+                    opacity,
+                    zIndex: 100 - Math.round(distance * 10),
+                    pointerEvents: distance > 2.6 ? 'none' : 'auto',
+                    visibility: distance > 2.6 ? 'hidden' : 'visible',
+                    transition: reducedMotion ? 'none' : 'opacity 180ms ease-out',
+                  }}
+                >
+                  <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-brand-500/10 blur-3xl" aria-hidden="true" />
+                  <div className="relative flex items-start justify-between gap-4">
+                    {product.logo ? (
+                      <div
+                        className={`flex h-16 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white px-2 shadow-sm ${product.logoClassName ?? ''}`}
+                        aria-hidden="true"
+                      >
+                        <img src={product.logo} alt="" className="h-full w-full object-contain" />
+                      </div>
+                    ) : (
+                      <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-brand-400/20 bg-brand-500/10 text-brand-600" aria-hidden="true">
+                        <Icon className="h-8 w-8" />
+                      </span>
+                    )}
+                    <span className="rounded-full border border-brand-400/20 bg-brand-500/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand-600">
+                      {product.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="relative mt-6 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                    {product.name}
+                  </h3>
+                  <p className="relative mt-3 min-h-[3.5rem] max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
+                    {product.description}
+                  </p>
+
+                  <div className="relative mt-5 flex items-center gap-2 text-sm font-semibold text-brand-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" />
+                    {product.highlight}
+                  </div>
+
+                  <a
+                    href={product.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-hidden={!isActive}
+                    className="group relative mt-7 inline-flex w-full items-center justify-between gap-2 rounded-xl bg-brand-500 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition-all hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-brand-500/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+                  >
+                    <span>Explore {product.name}</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
       </div>
     </Section>
   );

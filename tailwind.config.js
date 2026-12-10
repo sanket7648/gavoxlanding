@@ -17,12 +17,6 @@ export default {
           500: '#00a5a5',
           600: '#007d7b',
         },
-        coral: {
-          300: '#ff9b9e',
-          400: '#ff7279',
-          500: '#ef525c',
-          600: '#d83d49',
-        },
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

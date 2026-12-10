@@ -29,7 +29,7 @@ const JOURNEY_STEPS = [
 function AboutVisual() {
   return (
     <div className="relative mx-auto w-full max-w-md" aria-hidden="true">
-      <div className="absolute -inset-6 rounded-3xl bg-gradient-to-br from-brand-500/15 to-coral-600/10 blur-2xl" />
+      <div className="absolute -inset-6 rounded-3xl bg-gradient-to-br from-brand-500/15 to-brand-600/10 blur-2xl" />
       <div className="glass relative rounded-3xl border border-ink-700/60 p-7 shadow-2xl shadow-slate-900/10 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -49,7 +49,7 @@ function AboutVisual() {
           {JOURNEY_STEPS.map((step, index) => (
             <div key={step.label} className="relative text-center">
               {index < JOURNEY_STEPS.length - 1 && (
-                <span className="absolute left-[calc(50%+22px)] top-5 h-px w-[calc(100%-12px)] bg-gradient-to-r from-brand-400/60 to-coral-400/40" />
+                <span className="absolute left-[calc(50%+22px)] top-5 h-px w-[calc(100%-12px)] bg-gradient-to-r from-brand-400/60 to-brand-600/40" />
               )}
               <span className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-brand-400/30 bg-white text-brand-600 shadow-sm">
                 <step.icon className="h-4 w-4" />
@@ -76,7 +76,7 @@ function AboutVisual() {
             </defs>
             <path d="M0 78 C38 73, 48 66, 76 69 S117 53, 143 58 S180 45, 202 48 S238 29, 266 34 S296 12, 320 16 V96 H0 Z" fill="url(#momentumFill)" />
             <path d="M0 78 C38 73, 48 66, 76 69 S117 53, 143 58 S180 45, 202 48 S238 29, 266 34 S296 12, 320 16" fill="none" stroke="#008f8c" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="320" cy="16" r="5" fill="#ff7279" />
+            <circle cx="320" cy="16" r="5" fill="#008f8c" />
           </svg>
         </div>
 

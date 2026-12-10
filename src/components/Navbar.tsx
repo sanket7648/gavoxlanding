@@ -31,7 +31,7 @@ export function Navbar() {
     >
       <nav className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
         <a href="#home" aria-label="Gavox Global home" onClick={() => setOpen(false)}>
-          <BrandMark size="md" />
+          <BrandMark size="lg" />
         </a>
 
         <div className="hidden items-center gap-8 lg:flex">
