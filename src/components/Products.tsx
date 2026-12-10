@@ -78,7 +78,6 @@ function nearestPosition(index: number, position: number, length: number) {
 
 export function Products() {
   const [currentPos, setCurrentPos] = useState(0);
-  const [targetPos, setTargetPos] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [dragging, setDragging] = useState(false);
   const currentPosRef = useRef(0);
@@ -104,31 +103,6 @@ export function Products() {
     mediaQuery.addEventListener('change', updateMotionPreference);
     return () => mediaQuery.removeEventListener('change', updateMotionPreference);
   }, []);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      currentPosRef.current = targetPosRef.current;
-      setCurrentPos(targetPosRef.current);
-      return;
-    }
-
-    let frame = 0;
-    const animate = () => {
-      const difference = targetPosRef.current - currentPosRef.current;
-      if (Math.abs(difference) < 0.001) {
-        currentPosRef.current = targetPosRef.current;
-        setCurrentPos(targetPosRef.current);
-        return;
-      }
-
-      currentPosRef.current += difference * 0.12;
-      setCurrentPos(currentPosRef.current);
-      frame = window.requestAnimationFrame(animate);
-    };
-
-    frame = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frame);
-  }, [targetPos, reducedMotion]);
 
   useEffect(
     () => () => {
@@ -156,7 +130,8 @@ export function Products() {
         ? nextPosition
         : Math.max(0, Math.min(productCount - 1, nextPosition));
       targetPosRef.current = boundedPosition;
-      setTargetPos(boundedPosition);
+      currentPosRef.current = boundedPosition;
+      setCurrentPos(boundedPosition);
       wheelTimerRef.current = setTimeout(() => {
         wheelLockedRef.current = false;
       }, WHEEL_LOCK_MS);
@@ -171,7 +146,8 @@ export function Products() {
       ? position
       : Math.max(0, Math.min(productCount - 1, position));
     targetPosRef.current = nextPosition;
-    setTargetPos(nextPosition);
+    currentPosRef.current = nextPosition;
+    setCurrentPos(nextPosition);
   };
 
   const step = (direction: number) => {
@@ -221,7 +197,10 @@ export function Products() {
 
     dragRef.current = null;
     setDragging(false);
-    const inertia = Math.max(-1.2, Math.min(1.2, drag.velocity * 180));
+    const dragDistance = Math.abs(drag.lastPosition - drag.startPosition);
+    const inertia = dragDistance < 0.25
+      ? 0
+      : Math.max(-0.6, Math.min(0.6, drag.velocity * 100));
     const destination = Math.round(targetPosRef.current + inertia);
     moveTo(destination);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -270,28 +249,17 @@ export function Products() {
         onKeyDown={handleKeyDown}
       >
         <div
-          className="mb-6 flex gap-2 overflow-x-auto pb-2 md:hidden"
-          role="group"
-          aria-label="Choose a product"
+          className="relative z-10 mb-6 flex -translate-y-4 justify-center md:hidden"
+          role="status"
+          aria-label="Current product"
+          aria-live="polite"
         >
-          {PRODUCTS.map((product, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <button
-                key={product.name}
-                type="button"
-                onClick={() => selectProduct(index)}
-                aria-pressed={isActive}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${
-                  isActive
-                    ? 'border-brand-400 bg-brand-500 text-white'
-                    : 'border-ink-700 bg-white/70 text-slate-600 hover:border-brand-400/50'
-                }`}
-              >
-                {product.name}
-              </button>
-            );
-          })}
+          <span
+            aria-current="true"
+            className="rounded-full border border-brand-400 bg-brand-500 px-4 py-2 text-sm font-semibold text-white"
+          >
+            {PRODUCTS[activeIndex].name}
+          </span>
         </div>
 
         <div className="grid items-center gap-8 md:grid-cols-[0.38fr_0.62fr] md:gap-4 lg:gap-8">
@@ -390,7 +358,10 @@ export function Products() {
                     zIndex: 100 - Math.round(distance * 10),
                     pointerEvents: distance > 2.6 ? 'none' : 'auto',
                     visibility: distance > 2.6 ? 'hidden' : 'visible',
-                    transition: reducedMotion ? 'none' : 'opacity 180ms ease-out',
+                    transition:
+                      reducedMotion || dragging
+                        ? 'none'
+                        : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out',
                   }}
                 >
                   <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-brand-500/10 blur-3xl" aria-hidden="true" />

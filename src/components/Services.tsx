@@ -85,7 +85,6 @@ const SERVICES: Service[] = [
 const WHEEL_DELTA_THRESHOLD = 48;
 const WHEEL_LOCK_MS = 140;
 const DRAG_PIXELS_PER_STEP = 112;
-const CARD_HEIGHT = 410;
 const STEP_ANGLE = 0.55;
 
 function wrapIndex(index: number, length: number) {
@@ -112,8 +111,6 @@ export function Services({
   const currentPosRef = useRef(0);
   const targetPosRef = useRef(0);
   const interactionRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const mobileNamesRef = useRef<HTMLDivElement>(null);
   const flatTrackRef = useRef<HTMLDivElement>(null);
   const wheelAccumulatorRef = useRef(0);
   const wheelLockedRef = useRef(false);
@@ -303,7 +300,10 @@ export function Services({
 
     dragRef.current = null;
     setDragging(false);
-    const inertia = Math.max(-1.2, Math.min(1.2, drag.velocity * 180));
+    const dragDistance = Math.abs(drag.lastPosition - drag.startPosition);
+    const inertia = dragDistance < 0.25
+      ? 0
+      : Math.max(-0.6, Math.min(0.6, drag.velocity * 100));
     moveTo(Math.round(targetPosRef.current + inertia));
     if (drag.captureTarget.hasPointerCapture(event.pointerId)) {
       drag.captureTarget.releasePointerCapture(event.pointerId);
@@ -328,19 +328,6 @@ export function Services({
     : Math.max(0, Math.min(serviceCount - 1, Math.round(currentPos)));
   const radiusX = mobile ? 210 : 340;
   const radiusZ = mobile ? 160 : 280;
-  const cardWidth = mobile ? 300 : 340;
-
-  useEffect(() => {
-    if (!mobile) return;
-    const activeName = mobileNamesRef.current?.querySelector<HTMLElement>(
-      `[data-service-index="${activeIndex}"]`,
-    );
-    activeName?.scrollIntoView({
-      block: 'nearest',
-      inline: 'center',
-      behavior: reducedMotion ? 'auto' : 'smooth',
-    });
-  }, [activeIndex, mobile, reducedMotion]);
 
   return (
     <Section id="services" className="min-h-[85vh] overflow-hidden">
@@ -370,39 +357,23 @@ export function Services({
         onKeyDown={handleKeyDown}
       >
         <div
-          ref={mobileNamesRef}
-          className="mb-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
-          role="group"
-          aria-label="Choose a service"
+          className="mb-5 flex justify-center md:hidden"
+          role="status"
+          aria-label="Current service"
+          aria-live="polite"
           onPointerDown={(event) => handlePointerDown(event, 'x')}
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
           style={{ touchAction: 'pan-y' }}
         >
-          {SERVICES.map((service, index) => (
-            <button
-              key={service.name}
-              type="button"
-              data-service-name
-              data-service-index={index}
-              className={`shrink-0 snap-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${
-                index === activeIndex
-                  ? 'border-brand-400 bg-brand-500 text-white'
-                  : 'border-ink-700 bg-white/70 text-slate-600 hover:border-brand-400/50'
-              }`}
-              aria-current={index === activeIndex ? 'true' : undefined}
-              onClick={() => {
-                if (suppressClickRef.current) {
-                  suppressClickRef.current = false;
-                  return;
-                }
-                selectService(index);
-              }}
-            >
-              {service.name}
-            </button>
-          ))}
+          <span
+            data-service-name
+            aria-current="true"
+            className="rounded-full border border-brand-400 bg-brand-500 px-4 py-2 text-sm font-semibold text-white"
+          >
+            {SERVICES[activeIndex].name}
+          </span>
         </div>
 
         <div className="grid items-center gap-2 md:grid-cols-[minmax(0,0.32fr)_minmax(0,0.68fr)]">
@@ -517,7 +488,6 @@ export function Services({
             </div>
           ) : (
             <div
-              ref={stageRef}
               className={`relative h-[460px] w-full touch-none overflow-hidden [perspective:1400px] ${
                 dragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
@@ -555,15 +525,17 @@ export function Services({
                           : 'border-ink-700/60 bg-white shadow-slate-900/10'
                       }`}
                       style={{
-                        width: `${cardWidth}px`,
-                        marginLeft: `${-cardWidth / 2}px`,
-                        marginTop: `${-CARD_HEIGHT / 2}px`,
-                        transform: `translate3d(${x}px, 0, ${z + (active ? 96 : 0)}px) rotateY(${rotateY}deg) scale(${scale})`,
+                        width: mobile ? 'min(300px, calc(100vw - 3rem))' : '340px',
+                        transform: `translate(-50%, -50%) translate3d(${x}px, 0, ${z + (active ? (mobile ? 48 : 96) : 0)}px) rotateY(${rotateY}deg) scale(${scale})`,
                         transformStyle: 'preserve-3d',
                         opacity,
                         filter: active ? 'none' : `blur(${Math.min(3, Math.abs(delta) * 0.8)}px)`,
                         zIndex: Math.round(cosine * 100),
                         pointerEvents: hidden ? 'none' : 'auto',
+                        transition:
+                          reducedMotion || dragging
+                            ? 'none'
+                            : 'transform 80ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out',
                       }}
                       aria-roledescription="slide"
                       aria-label={`${index + 1} of ${serviceCount}: ${service.name}`}

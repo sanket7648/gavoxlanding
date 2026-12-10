@@ -112,7 +112,7 @@ function NetworkVisual() {
 
 export function Hero() {
   return (
-    <section id="home" className="relative overflow-hidden pb-20 pt-36 sm:pt-44">
+    <section id="home" className="relative overflow-hidden pb-20 pt-24 sm:pt-32">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute -top-40 left-1/2 h-[34rem] w-[60rem] -translate-x-1/2 rounded-full bg-brand-500/12 blur-3xl" />
         <div className="absolute right-[-10rem] top-1/3 h-[26rem] w-[26rem] rounded-full bg-brand-600/10 blur-3xl" />
