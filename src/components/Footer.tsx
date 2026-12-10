@@ -24,9 +24,17 @@ const PRODUCTS = [
   { name: 'FXBotify', href: 'https://fxbotify.com' },
 ];
 
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterColumn({
+  title,
+  children,
+  className = '',
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <h3 className="text-sm font-semibold uppercase tracking-widest text-slate-600">{title}</h3>
       <div className="mt-4 flex flex-col gap-2.5">{children}</div>
     </div>
@@ -39,14 +47,16 @@ export function Footer() {
       <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:max-w-xs">
-            <BrandMark size="md" />
-            <p className="mt-4 text-sm leading-relaxed text-slate-600">
+            <div className="-translate-x-4">
+              <BrandMark size="md" />
+            </div>
+            <p className="mt-4 text-justify text-sm leading-relaxed text-slate-600">
               A technology solutions company delivering software development, financial
               technology, SaaS platforms and technical consultancy to businesses worldwide.
             </p>
           </div>
 
-          <FooterColumn title="Company">
+          <FooterColumn title="Company" className="lg:translate-x-8">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}

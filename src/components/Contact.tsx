@@ -157,7 +157,7 @@ export function Contact() {
         <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Have an Idea? Let&rsquo;s Make It Happen.
         </h2>
-        <p className="mt-4 text-lg leading-relaxed text-slate-600">
+        <p className="mt-4 text-center text-lg leading-relaxed text-slate-600">
           Whether you&rsquo;re looking to develop a trading solution, build a SaaS product,
           modernize your website, or need expert technology consultancy, Gavox Global is ready
           to help.
@@ -364,7 +364,7 @@ export function Contact() {
                 <h3 className="font-display text-lg font-semibold text-slate-900">
                   Let&rsquo;s Build Together
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-justify text-sm leading-relaxed text-slate-600">
                   Every engagement starts with a conversation. Share your idea and we&rsquo;ll
                   map the fastest path from concept to a production-ready solution.
                 </p>

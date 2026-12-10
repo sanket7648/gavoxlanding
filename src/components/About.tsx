@@ -99,7 +99,7 @@ export function About() {
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
               Technology Solutions. <span className="text-gradient">Without Boundaries.</span>
             </h2>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-500">
+            <p className="mt-6 max-w-xl text-justify text-lg leading-relaxed text-slate-500">
               Gavox Global is a technology-driven company focused on delivering innovative
               software solutions, intelligent automation, and digital transformation services.
               We combine technical expertise with practical business understanding to help

@@ -42,24 +42,28 @@ export function WhyChoose() {
         <div className="absolute bottom-0 right-[-10rem] h-[20rem] w-[20rem] rounded-full bg-brand-600/8 blur-3xl" />
       </div>
 
-      <Reveal className="mx-auto max-w-2xl text-center">
+      <Reveal className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">Why Choose Gavox Global</p>
         <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Your Technology Partner for What&rsquo;s Next.
         </h2>
       </Reveal>
 
-      <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-3 sm:mt-14 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {FEATURES.map((feature, i) => (
           <Reveal key={feature.title} delay={i * 100}>
-            <div className="group relative h-full rounded-2xl border border-ink-700/60 bg-gradient-to-b from-ink-800/55 to-transparent p-7 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-400/35 hover:shadow-xl hover:shadow-brand-500/10">
-              <span className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-brand-400/25 bg-gradient-to-br from-brand-500/20 to-brand-600/10 transition-transform duration-300 group-hover:scale-110">
-                <feature.icon className="h-6 w-6 text-brand-300" aria-hidden="true" />
+            <div className="group relative flex h-full items-start gap-4 rounded-2xl border border-ink-700/60 bg-gradient-to-b from-ink-800/55 to-transparent p-4 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-400/35 hover:shadow-xl hover:shadow-brand-500/10 md:flex-col md:items-center md:p-7 md:text-center">
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand-400/25 bg-gradient-to-br from-brand-500/20 to-brand-600/10 transition-transform duration-300 group-hover:scale-110 md:h-14 md:w-14">
+                <feature.icon className="h-5 w-5 text-brand-300 md:h-6 md:w-6" aria-hidden="true" />
               </span>
-              <h3 className="mt-5 font-display text-base font-semibold text-slate-900">
-                {feature.title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{feature.description}</p>
+              <div className="min-w-0 flex-1 md:flex-none">
+                <h3 className="font-display text-base font-semibold text-slate-900 md:mt-5">
+                  {feature.title}
+                </h3>
+                <p className="mt-1.5 text-justify text-sm leading-relaxed text-slate-600 md:mt-2.5">
+                  {feature.description}
+                </p>
+              </div>
             </div>
           </Reveal>
         ))}

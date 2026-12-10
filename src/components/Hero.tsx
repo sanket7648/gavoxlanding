@@ -136,7 +136,7 @@ export function Hero() {
           </Reveal>
 
           <Reveal delay={200}>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+            <p className="mt-6 max-w-xl text-justify text-lg leading-relaxed text-slate-600">
               From intelligent trading automation and custom software development to scalable
               SaaS platforms, Gavox Global transforms ideas into powerful digital solutions.
             </p>

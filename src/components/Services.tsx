@@ -633,7 +633,7 @@ function ServiceCardContent({
       <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-slate-900">
         {service.name}
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+      <p className="mt-2 text-justify text-sm leading-relaxed text-slate-600">
         {service.description}
       </p>
 
