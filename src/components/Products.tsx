@@ -15,6 +15,8 @@ interface Product {
   initial: string;
   identityClass: string;
   tag: string;
+  logo?: string;
+  logoClassName?: string;
 }
 
 const PRODUCTS: Product[] = [
@@ -28,6 +30,8 @@ const PRODUCTS: Product[] = [
     identityClass:
       'from-emerald-400 to-teal-600 shadow-emerald-500/25 border-emerald-400/25',
     tag: 'PropTech',
+    logo: '/nestni.png',
+    logoClassName: 'h-12 w-12',
   },
   {
     name: 'ConnectRTC',
@@ -50,6 +54,8 @@ const PRODUCTS: Product[] = [
     identityClass:
       'from-amber-400 to-orange-600 shadow-amber-500/25 border-amber-400/25',
     tag: 'Trading Automation',
+    logo: '/fxbot.png',
+    logoClassName: 'h-12 w-28',
   },
 ];
 
@@ -83,12 +89,25 @@ export function Products() {
               />
 
               <div className="relative flex items-start justify-between">
-                <span
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${product.identityClass} font-display text-xl font-bold text-slate-900 shadow-lg`}
-                  aria-hidden="true"
-                >
-                  {product.initial}
-                </span>
+                {product.logo ? (
+                  <div
+                    className={`flex h-14 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white px-2 shadow-lg ${product.logoClassName ?? ''}`}
+                    aria-hidden="true"
+                  >
+                    <img
+                      src={product.logo}
+                      alt=""
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <span
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${product.identityClass} font-display text-xl font-bold text-slate-900 shadow-lg`}
+                    aria-hidden="true"
+                  >
+                    {product.initial}
+                  </span>
+                )}
                 <span
                   className={`rounded-full border ${product.identityClass} bg-ink-800/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-700`}
                 >
