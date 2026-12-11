@@ -23,17 +23,17 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled || open
-          ? 'border-b border-ink-700/60 bg-ink-950/85 backdrop-blur-xl'
-          : 'border-b border-transparent bg-transparent'
-      }`}
+      className="sticky top-4 z-50 mx-auto mt-4 w-full max-w-6xl px-4 transition-all duration-300 sm:px-6"
     >
-      <nav className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
+      <nav
+        className={`relative mx-auto flex h-[4.5rem] w-full items-center justify-between rounded-full border border-slate-200/80 bg-white/85 px-5 shadow-sm shadow-slate-900/5 backdrop-blur-md transition-all duration-300 sm:px-8 ${
+          scrolled || open ? 'bg-white/95 shadow-md shadow-slate-900/10' : ''
+        }`}
+      >
         <a
           href="#home"
           aria-label="Gavox Global home"
-          className="-translate-x-4"
+          className="shrink-0"
           onClick={() => setOpen(false)}
         >
           <BrandMark size="lg" />
@@ -59,7 +59,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-ink-700/60 bg-ink-800/45 text-slate-800 lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200/80 bg-white/70 text-slate-800 lg:hidden"
           aria-expanded={open}
           aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((v) => !v)}
@@ -69,14 +69,14 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="border-t border-ink-700/60 bg-ink-950/95 px-5 pb-6 pt-2 backdrop-blur-xl lg:hidden">
+        <div className="absolute inset-x-4 top-[calc(100%+0.5rem)] rounded-2xl border border-slate-200/80 bg-white/95 p-3 shadow-lg shadow-slate-900/10 backdrop-blur-md lg:hidden">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-slate-800 transition-colors hover:bg-ink-800/45 hover:text-slate-950"
+                className="rounded-lg px-3 py-3 text-base font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-slate-950"
               >
                 {link.label}
               </a>

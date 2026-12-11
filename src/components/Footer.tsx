@@ -15,7 +15,7 @@ const SERVICES = [
   'SaaS Solutions',
   'Consultancy Services',
   'Software Technical Support',
-  'TriangleView Indicator Development',
+  'TradingView Indicator Development',
 ];
 
 const PRODUCTS = [

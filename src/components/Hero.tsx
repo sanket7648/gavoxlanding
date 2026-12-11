@@ -1,15 +1,28 @@
 import { ArrowRight, ChevronDown, Layers } from 'lucide-react';
 import { Reveal } from './Reveal';
 
+const NODE_CALLOUTS = [
+  { label: 'Execution', value: 'Low Latency', x: 50, y: 24.1, placement: 'above' },
+  { label: 'Products shipped', value: '3 platforms', x: 70.7, y: 37, placement: 'right' },
+  { label: 'Scalability', value: 'Multi-Tenant', x: 70.7, y: 63, placement: 'right' },
+  { label: 'Delivery', value: 'End-to-End', x: 50, y: 75.9, placement: 'below' },
+  { label: 'Uptime', value: '99.9%', x: 29.3, y: 63, placement: 'left' },
+  { label: 'Client Support', value: '24/7 Dedicated', x: 29.3, y: 37, placement: 'left' },
+] as const;
+
 function NetworkVisual() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-lg" aria-hidden="true">
+    <div className="relative mx-auto aspect-square w-full max-w-[35rem]">
       <div className="absolute left-1/2 top-1/2 h-[55%] w-[55%] -translate-x-1/2 -translate-y-1/2 animate-pulse-glow rounded-full bg-brand-500/25 blur-3xl" />
       <div className="absolute right-[12%] top-[15%] h-[30%] w-[30%] animate-pulse-glow rounded-full bg-brand-500/20 blur-3xl" />
 
       <div className="section-ring absolute inset-0 rounded-full opacity-40 [mask-image:radial-gradient(circle_at_center,black,transparent_72%)]" />
 
-      <svg viewBox="0 0 400 400" className="absolute inset-0 h-full w-full">
+      <svg
+        viewBox="0 0 400 400"
+        className="absolute left-[14.2857%] top-[14.2857%] h-[71.4286%] w-[71.4286%]"
+        aria-hidden="true"
+      >
         <defs>
           <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#28c9c4" stopOpacity="0.7" />
@@ -98,28 +111,43 @@ function NetworkVisual() {
         ))}
       </svg>
 
-      <div className="glass absolute -left-4 bottom-[18%] hidden rounded-xl border border-ink-700/60 px-4 py-3 shadow-xl shadow-slate-900/10 sm:block">
-        <p className="text-xs font-medium text-slate-600">Uptime</p>
-        <p className="font-display text-lg font-bold text-slate-900">99.9%</p>
-      </div>
-      <div className="glass absolute -right-2 top-[16%] hidden rounded-xl border border-ink-700/60 px-4 py-3 shadow-xl shadow-slate-900/10 sm:block">
-        <p className="text-xs font-medium text-slate-600">Products shipped</p>
-        <p className="font-display text-lg font-bold text-slate-900">3 platforms</p>
-      </div>
+      {NODE_CALLOUTS.map(({ label, value, x, y, placement }) => (
+        <div
+          key={label}
+          className="glass absolute z-10 w-[min(140px,22vw)] min-w-0 rounded-xl border border-ink-700/60 px-2 py-1.5 shadow-xl shadow-slate-900/10 sm:w-[140px] sm:min-w-[140px] sm:max-w-[175px] sm:px-3.5 sm:py-2.5"
+          style={{
+            left: `${x}%`,
+            top: `${y}%`,
+            transform: {
+              right: 'translate(12px, -50%)',
+              left: 'translate(calc(-100% - 12px), -50%)',
+              above: 'translate(-50%, calc(-100% - 12px))',
+              below: 'translate(-50%, 12px)',
+            }[placement],
+          }}
+        >
+          <p className="text-[10px] font-medium leading-tight text-slate-600 sm:text-xs">
+            {label}
+          </p>
+          <p className="mt-1 font-display text-xs font-bold leading-tight text-slate-900 sm:text-base">
+            {value}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }
 
 export function Hero() {
   return (
-    <section id="home" className="relative overflow-hidden pb-20 pt-24 sm:pt-32">
+    <section id="home" className="relative overflow-hidden pb-20 pt-6 sm:pt-8">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute -top-40 left-1/2 h-[34rem] w-[60rem] -translate-x-1/2 rounded-full bg-brand-500/12 blur-3xl" />
         <div className="absolute right-[-10rem] top-1/3 h-[26rem] w-[26rem] rounded-full bg-brand-600/10 blur-3xl" />
         <div className="section-ring absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black_10%,transparent_75%)]" />
       </div>
 
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-12">
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-8 xl:grid-cols-2 xl:gap-10 lg:px-12">
         <div>
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/25 bg-brand-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-brand-300">
@@ -129,14 +157,14 @@ export function Hero() {
           </Reveal>
 
           <Reveal delay={100}>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl xl:text-6xl">
-              Building Technology That{' '}
-              <span className="text-gradient">Moves Businesses Forward.</span>
+            <h1 className="mt-6 font-display text-[2.625rem] font-bold leading-[1.12] tracking-tight text-slate-900">
+              Building Technology That
+              <span className="text-gradient block">Moves Businesses Forward.</span>
             </h1>
           </Reveal>
 
           <Reveal delay={200}>
-            <p className="mt-6 max-w-xl text-justify text-lg leading-relaxed text-slate-600">
+            <p className="mt-6 max-w-xl text-justify text-xl leading-relaxed text-slate-600">
               From intelligent trading automation and custom software development to scalable
               SaaS platforms, Gavox Global transforms ideas into powerful digital solutions.
             </p>
@@ -170,7 +198,7 @@ export function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={250} className="w-full lg:justify-self-end">
+        <Reveal delay={250} className="w-full xl:justify-self-end">
           <NetworkVisual />
         </Reveal>
       </div>

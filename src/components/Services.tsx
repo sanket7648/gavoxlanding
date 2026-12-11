@@ -74,7 +74,7 @@ const SERVICES: Service[] = [
   },
   {
     icon: Sigma,
-    name: 'TriangleView Indicators',
+    name: 'TradingView Indicators',
     description:
       'Create custom trading indicators that translate your analysis into useful platform tools.',
     deliverables: ['Custom indicators', 'TradingView tools', 'Platform integration'],
@@ -100,7 +100,7 @@ function nearestPosition(index: number, position: number, length: number) {
 }
 
 export function Services({
-  infiniteLoop = true,
+  infiniteLoop = false,
   releasePageScrollAtEnds = true,
 }: ServicesProps) {
   const [currentPos, setCurrentPos] = useState(0);
@@ -118,13 +118,14 @@ export function Services({
   const suppressClickRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
-    axis: 'x' | 'y';
     captureTarget: HTMLElement;
     startCoordinate: number;
+    startY: number;
     startPosition: number;
     lastPosition: number;
     lastTime: number;
     velocity: number;
+    axis: 'undecided' | 'horizontal' | 'vertical';
   } | null>(null);
   const serviceCount = SERVICES.length;
 
@@ -210,14 +211,12 @@ export function Services({
   };
 
   useEffect(() => {
-    const interaction = interactionRef.current;
-    if (!interaction) return;
+    const section = interactionRef.current?.closest('section');
+    if (!section) return;
 
     const handleWheel = (event: WheelEvent) => {
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-        ? event.deltaX
-        : event.deltaY;
-      if (Math.abs(delta) < 1) return;
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      const delta = event.deltaX;
 
       const direction = delta > 0 ? 1 : -1;
       const nextPosition = targetPosRef.current + direction;
@@ -226,7 +225,6 @@ export function Services({
         (nextPosition < 0 || nextPosition > serviceCount - 1);
       if (atEnd && releasePageScrollAtEnds) return;
 
-      event.preventDefault();
       if (wheelLockedRef.current) return;
 
       wheelAccumulatorRef.current += delta;
@@ -240,20 +238,18 @@ export function Services({
       }, WHEEL_LOCK_MS);
     };
 
-    interaction.addEventListener('wheel', handleWheel, { passive: false });
-    return () => interaction.removeEventListener('wheel', handleWheel);
+    section.addEventListener('wheel', handleWheel, { passive: true });
+    return () => section.removeEventListener('wheel', handleWheel);
   }, [infiniteLoop, moveTo, releasePageScrollAtEnds, serviceCount]);
 
   const handlePointerDown = (
     event: ReactPointerEvent<HTMLDivElement>,
-    axis: 'x' | 'y',
   ) => {
     if (
       event.target instanceof Element &&
       event.target.closest('a, button') &&
       !event.target.closest('[data-service-name]')
     ) return;
-    const coordinate = axis === 'x' ? event.clientX : event.clientY;
     const captureTarget =
       event.target instanceof HTMLElement
         ? event.target.closest<HTMLElement>('[data-service-name]') ??
@@ -261,13 +257,14 @@ export function Services({
         : event.currentTarget;
     dragRef.current = {
       pointerId: event.pointerId,
-      axis,
       captureTarget,
-      startCoordinate: coordinate,
+      startCoordinate: event.clientX,
+      startY: event.clientY,
       startPosition: targetPosRef.current,
       lastPosition: targetPosRef.current,
       lastTime: performance.now(),
       velocity: 0,
+      axis: 'undecided',
     };
     suppressClickRef.current = false;
     captureTarget.setPointerCapture(event.pointerId);
@@ -278,9 +275,22 @@ export function Services({
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
 
+    const deltaX = event.clientX - drag.startCoordinate;
+    const deltaY = event.clientY - drag.startY;
+    if (drag.axis === 'undecided') {
+      if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 5) return;
+      drag.axis = Math.abs(deltaX) > Math.abs(deltaY) ? 'horizontal' : 'vertical';
+      if (drag.axis === 'vertical') {
+        suppressClickRef.current = true;
+        setDragging(false);
+        return;
+      }
+    }
+    if (drag.axis !== 'horizontal') return;
+
     event.preventDefault();
     const now = performance.now();
-    const coordinate = drag.axis === 'x' ? event.clientX : event.clientY;
+    const coordinate = event.clientX;
     const nextPosition =
       drag.startPosition +
       (drag.startCoordinate - coordinate) / DRAG_PIXELS_PER_STEP;
@@ -288,9 +298,7 @@ export function Services({
     drag.velocity = (nextPosition - drag.lastPosition) / elapsed;
     drag.lastPosition = nextPosition;
     drag.lastTime = now;
-    if (Math.abs(coordinate - drag.startCoordinate) > 5) {
-      suppressClickRef.current = true;
-    }
+    suppressClickRef.current = true;
     moveTo(nextPosition);
   };
 
@@ -300,6 +308,16 @@ export function Services({
 
     dragRef.current = null;
     setDragging(false);
+    if (drag.axis !== 'horizontal') {
+      if (drag.captureTarget.hasPointerCapture(event.pointerId)) {
+        drag.captureTarget.releasePointerCapture(event.pointerId);
+      }
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+      return;
+    }
+
     const dragDistance = Math.abs(drag.lastPosition - drag.startPosition);
     const inertia = dragDistance < 0.25
       ? 0
@@ -361,7 +379,7 @@ export function Services({
           role="status"
           aria-label="Current service"
           aria-live="polite"
-          onPointerDown={(event) => handlePointerDown(event, 'x')}
+          onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
@@ -378,19 +396,9 @@ export function Services({
 
         <div className="grid items-center gap-2 md:grid-cols-[minmax(0,0.32fr)_minmax(0,0.68fr)]">
           <div
-            className={`relative hidden h-[460px] touch-none overflow-hidden md:block ${
-              dragging ? 'cursor-grabbing' : 'cursor-grab'
-            }`}
+            className="relative hidden h-[460px] overflow-hidden md:block"
             aria-label="Service names"
-            onPointerDown={(event) => handlePointerDown(event, 'y')}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishDrag}
-            onPointerCancel={finishDrag}
           >
-            <div
-              className="pointer-events-none absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-gradient-to-r from-brand-400/35 via-brand-400/10 to-transparent"
-              aria-hidden="true"
-            />
             {SERVICES.map((service, index) => {
               const delta = infiniteLoop
                 ? shortestDelta(index, currentPos, serviceCount)
@@ -488,10 +496,10 @@ export function Services({
             </div>
           ) : (
             <div
-              className={`relative h-[460px] w-full touch-none overflow-hidden [perspective:1400px] ${
+              className={`relative h-[460px] w-full touch-pan-y overflow-hidden [perspective:1400px] ${
                 dragging ? 'cursor-grabbing' : 'cursor-grab'
               }`}
-              onPointerDown={(event) => handlePointerDown(event, 'x')}
+              onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={finishDrag}
               onPointerCancel={finishDrag}

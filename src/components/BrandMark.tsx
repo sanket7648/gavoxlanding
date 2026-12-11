@@ -5,7 +5,7 @@ interface BrandMarkProps {
 const sizeMap = {
   sm: { image: 'h-9 w-auto' },
   md: { image: 'h-14 w-auto' },
-  lg: { image: 'h-16 w-auto' },
+  lg: { image: 'h-[66px] w-auto' },
 };
 
 export function BrandMark({ size = 'md' }: BrandMarkProps) {

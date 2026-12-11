@@ -62,7 +62,7 @@ const STEP_ANGLE = 0.44;
 const WHEEL_DELTA_THRESHOLD = 48;
 const WHEEL_LOCK_MS = 140;
 const DRAG_PIXELS_PER_STEP = 112;
-const INFINITE_LOOP = true;
+const INFINITE_LOOP = false;
 
 function wrapIndex(index: number, length: number) {
   return ((index % length) + length) % length;
@@ -86,6 +86,8 @@ export function Products() {
   const wheelAccumulatorRef = useRef(0);
   const wheelLockedRef = useRef(false);
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchGestureHandledRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startY: number;
@@ -112,23 +114,27 @@ export function Products() {
   );
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+    const section = stageRef.current?.closest('section');
+    if (!section) return;
 
     const handleWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (Math.abs(event.deltaY) < 1) return;
+
+      const direction = event.deltaY > 0 ? 1 : -1;
+      const nextPosition = targetPosRef.current + direction;
+      const atEnd = nextPosition < 0 || nextPosition > productCount - 1;
+      if (atEnd) return;
+
       event.preventDefault();
-      if (wheelLockedRef.current || Math.abs(event.deltaY) < 1) return;
+      if (wheelLockedRef.current) return;
 
       wheelAccumulatorRef.current += event.deltaY;
       if (Math.abs(wheelAccumulatorRef.current) < WHEEL_DELTA_THRESHOLD) return;
 
-      const direction = wheelAccumulatorRef.current > 0 ? 1 : -1;
       wheelAccumulatorRef.current = 0;
       wheelLockedRef.current = true;
-      const nextPosition = targetPosRef.current + direction;
-      const boundedPosition = INFINITE_LOOP
-        ? nextPosition
-        : Math.max(0, Math.min(productCount - 1, nextPosition));
+      const boundedPosition = Math.max(0, Math.min(productCount - 1, nextPosition));
       targetPosRef.current = boundedPosition;
       currentPosRef.current = boundedPosition;
       setCurrentPos(boundedPosition);
@@ -137,8 +143,74 @@ export function Products() {
       }, WHEEL_LOCK_MS);
     };
 
-    stage.addEventListener('wheel', handleWheel, { passive: false });
-    return () => stage.removeEventListener('wheel', handleWheel);
+    section.addEventListener('wheel', handleWheel, { passive: false });
+    return () => section.removeEventListener('wheel', handleWheel);
+  }, [productCount]);
+
+  useEffect(() => {
+    const section = stageRef.current?.closest('section');
+    if (!section) return;
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        touchStartRef.current = null;
+        return;
+      }
+      const touch = event.touches[0];
+      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+      touchGestureHandledRef.current = false;
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      const start = touchStartRef.current;
+      if (!touch || !start || event.touches.length !== 1) return;
+
+      const deltaX = touch.clientX - start.x;
+      const deltaY = start.y - touch.clientY;
+      if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+
+      if (touchGestureHandledRef.current) {
+        event.preventDefault();
+        return;
+      }
+
+      const direction = deltaY > 0 ? 1 : -1;
+      const nextPosition = targetPosRef.current + direction;
+      if (nextPosition < 0 || nextPosition > productCount - 1) return;
+
+      event.preventDefault();
+      if (
+        Math.abs(deltaY) < WHEEL_DELTA_THRESHOLD ||
+        wheelLockedRef.current
+      ) return;
+
+      touchGestureHandledRef.current = true;
+      wheelLockedRef.current = true;
+      const boundedPosition = Math.max(0, Math.min(productCount - 1, nextPosition));
+      targetPosRef.current = boundedPosition;
+      currentPosRef.current = boundedPosition;
+      setCurrentPos(boundedPosition);
+      wheelTimerRef.current = setTimeout(() => {
+        wheelLockedRef.current = false;
+      }, WHEEL_LOCK_MS);
+    };
+
+    const resetTouch = () => {
+      touchStartRef.current = null;
+      touchGestureHandledRef.current = false;
+    };
+
+    section.addEventListener('touchstart', handleTouchStart, { passive: true });
+    section.addEventListener('touchmove', handleTouchMove, { passive: false });
+    section.addEventListener('touchend', resetTouch, { passive: true });
+    section.addEventListener('touchcancel', resetTouch, { passive: true });
+    return () => {
+      section.removeEventListener('touchstart', handleTouchStart);
+      section.removeEventListener('touchmove', handleTouchMove);
+      section.removeEventListener('touchend', resetTouch);
+      section.removeEventListener('touchcancel', resetTouch);
+    };
   }, [productCount]);
 
   const moveTo = (position: number) => {
@@ -163,6 +235,7 @@ export function Products() {
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') return;
     if (event.target instanceof Element && event.target.closest('a, button')) return;
     dragRef.current = {
       pointerId: event.pointerId,
@@ -267,7 +340,6 @@ export function Products() {
             className="relative hidden h-[34rem] overflow-hidden md:block"
             aria-label="Product names"
           >
-            <div className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-gradient-to-r from-brand-400/35 via-brand-400/10 to-transparent" />
             {PRODUCTS.map((product, index) => {
               const delta = shortestDelta(index, currentPos, productCount);
               const distance = Math.abs(delta);
@@ -310,7 +382,7 @@ export function Products() {
 
           <div
             ref={stageRef}
-            className={`relative h-[32rem] select-none touch-none [perspective:1200px] md:h-[36rem] ${
+            className={`relative h-[32rem] select-none touch-auto [perspective:1200px] md:h-[36rem] ${
               dragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
             onPointerDown={handlePointerDown}
@@ -320,8 +392,6 @@ export function Products() {
             aria-label="Product cards; scroll, drag, or use the arrow keys to navigate"
           >
             <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[28rem] -translate-y-1/2 rounded-full bg-brand-500/[0.06] blur-3xl" />
-            <div className="pointer-events-none absolute inset-x-[8%] top-1/2 h-px bg-gradient-to-r from-transparent via-brand-400/25 to-transparent" />
-
             {PRODUCTS.map((product, index) => {
               const delta = shortestDelta(index, currentPos, productCount);
               const distance = Math.abs(delta);

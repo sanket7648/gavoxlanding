@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Reveal } from './Reveal';
 import { Section } from './Section';
-import { submitInquiry } from '../lib/supabase';
+import { submitInquiry } from '../lib/formspree';
 
 const SERVICE_OPTIONS = [
   'MetaTrader EA Development',
@@ -18,7 +18,7 @@ const SERVICE_OPTIONS = [
   'SaaS Solutions',
   'Consultancy Services',
   'Software Technical Support',
-  'TriangleView Indicator Development',
+  'TradingView Indicator Development',
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -300,11 +300,6 @@ export function Contact() {
                 </>
               )}
             </button>
-
-            {/* Integration note: inquiries are stored in the site's Supabase
-                database (contact_inquiries table). To deliver submissions to an
-                email address or CRM instead, replace submitInquiry() in
-                src/lib/supabase.ts. */}
           </form>
         </Reveal>
 
