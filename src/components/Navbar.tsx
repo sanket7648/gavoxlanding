@@ -25,9 +25,20 @@ export function Navbar() {
     <header
       className="sticky top-4 z-50 mx-auto mt-4 w-full max-w-6xl px-4 transition-all duration-300 sm:px-6"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 right-0 top-0 z-40 h-[36px]"
+        style={{
+          background: 'transparent',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter:'blur(12px)',
+          maskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+        }}
+      />
       <nav
-        className={`relative mx-auto flex h-[4.5rem] w-full items-center justify-between rounded-full border border-slate-200/80 bg-white/85 px-5 shadow-sm shadow-slate-900/5 backdrop-blur-md transition-all duration-300 sm:px-8 ${
-          scrolled || open ? 'bg-white/95 shadow-md shadow-slate-900/10' : ''
+        className={`relative z-50 mx-auto flex h-[4.5rem] w-full items-center justify-between rounded-full border border-slate-200/80 bg-white/70 px-5 shadow-sm shadow-slate-900/5 backdrop-blur-xl transition-all duration-300 sm:px-8 ${
+          scrolled || open ? 'bg-white/75 shadow-md shadow-slate-900/10' : ''
         }`}
       >
         <a
