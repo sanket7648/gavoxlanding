@@ -626,7 +626,7 @@ export function Products({
                 </div>
 
                 {/* Locked-in-Place Straight Desktop + Mobile Showcase (Flush Left, Contained Bottom on Mobile/Tablet/Desktop) */}
-                <div className="relative z-20 mt-3 pb-16 sm:mt-2.5 sm:pb-24 md:pb-28 lg:pb-12">
+                <div className="relative z-20 mt-3 pb-[26%] sm:mt-2.5 sm:pb-[24%] lg:pb-[20%]">
                   {/* Straight Large Desktop Laptop */}
                   <div className="w-[82%]">
                     <div className="overflow-hidden rounded-t-[12px] border-[3.5px] border-b-0 border-slate-900 bg-white shadow-[0_20px_42px_-12px_rgba(15,23,42,0.34)] sm:rounded-t-[14px] sm:border-[4px] sm:border-b-0">
