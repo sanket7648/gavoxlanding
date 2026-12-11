@@ -485,7 +485,7 @@ export function Services({
     : Math.max(0, Math.min(serviceCount - 1, Math.round(currentPos)));
 
   return (
-    <Section id="services" className="min-h-[85vh] overflow-hidden">
+    <Section id="services" className="overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute left-1/2 top-8 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-brand-500/[0.09] blur-3xl" />
       </div>

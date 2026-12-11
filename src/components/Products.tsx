@@ -357,12 +357,11 @@ export function Products({
   };
 
   const activeProduct = PRODUCTS[activeIndex];
-
   const maxDepth = productCount - 1;
   const scaleStep = 0.04;
 
   return (
-    <Section id="products" className="overflow-hidden py-14 sm:py-20">
+    <Section id="products" className="overflow-hidden">
       <div
         className="pointer-events-none absolute inset-0 -z-10"
         aria-hidden="true"
@@ -372,7 +371,7 @@ export function Products({
 
       <Reveal className="mx-auto max-w-[86rem]">
         <div
-          className="rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_65px_-24px_rgba(15,23,42,0.1)] sm:p-9 lg:px-11 lg:py-12"
+          className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-4 shadow-[0_22px_65px_-24px_rgba(15,23,42,0.1)] sm:p-9 lg:px-11 lg:py-12"
           role="region"
           aria-label="Gavox Global products"
           aria-roledescription="carousel"
@@ -381,11 +380,11 @@ export function Products({
         >
           <div className="grid items-center gap-8 lg:grid-cols-[0.36fr_0.64fr] lg:gap-8 xl:gap-10">
             {/* Left Column: Eyebrow, Heading, Accordion Window & CTAs */}
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-600">
                 Our Products
               </p>
-              <h2 className="mt-3 font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="mt-2.5 font-display text-2xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:mt-3 sm:text-3xl lg:text-4xl">
                 Products Built to Make a Difference.
               </h2>
 
@@ -394,14 +393,14 @@ export function Products({
                 ref={nameWindowRef}
                 onPointerEnter={() => setPointerWindow('names', true)}
                 onPointerLeave={() => setPointerWindow('names', false)}
-                className="mt-6 space-y-1.5"
+                className="mt-5 space-y-1.5 sm:mt-6"
                 aria-label="Product list"
               >
                 {PRODUCTS.map((product, index) => {
                   const isActive = index === activeIndex;
 
                   return (
-                    <div key={product.name} className="rounded-xl">
+                    <div key={product.name} className="min-w-0 rounded-xl">
                       <button
                         type="button"
                         onClick={() => goToProduct(index)}
@@ -412,14 +411,14 @@ export function Products({
                             ? { backgroundColor: product.accentSoft }
                             : undefined
                         }
-                        className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-left transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${
+                        className={`group relative flex w-full min-w-0 items-center gap-2.5 overflow-hidden rounded-xl px-3 py-2.5 text-left transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 sm:gap-3 sm:px-3.5 ${
                           isActive
                             ? ''
                             : 'bg-transparent hover:bg-slate-100/90'
                         }`}
                       >
                         <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white sm:h-9 sm:w-9"
                           aria-hidden="true"
                         >
                           <img
@@ -429,7 +428,7 @@ export function Products({
                           />
                         </span>
 
-                        <span className="font-display text-[15px] font-bold tracking-tight text-slate-900 sm:text-base">
+                        <span className="truncate font-display text-sm font-bold tracking-tight text-slate-900 sm:text-base">
                           {product.name}
                         </span>
 
@@ -442,7 +441,7 @@ export function Products({
                                 }
                               : undefined
                           }
-                          className={`ml-auto shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-opacity duration-200 ${
+                          className={`ml-auto max-w-[46%] shrink-0 truncate rounded-full px-2 py-0.5 text-[10px] font-semibold transition-opacity duration-200 sm:max-w-none sm:px-2.5 sm:text-[11px] ${
                             isActive
                               ? 'opacity-100'
                               : 'text-slate-400 opacity-0 group-hover:opacity-100'
@@ -454,7 +453,7 @@ export function Products({
                         {/* Animated bottom progress bar */}
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-3.5 bottom-0 h-[2.5px] overflow-hidden rounded-full transition-opacity duration-200 ${
+                          className={`pointer-events-none absolute inset-x-3 bottom-0 h-[2.5px] overflow-hidden rounded-full transition-opacity duration-200 sm:inset-x-3.5 ${
                             isActive ? 'opacity-100' : 'opacity-0'
                           }`}
                           style={{
@@ -474,7 +473,7 @@ export function Products({
                         </span>
                       </button>
 
-                      {/* Uniform height drawer so button Y-position never shifts between products */}
+                      {/* Uniform height drawer tuned per breakpoint so tablets have no excess gap */}
                       <div
                         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                           isActive
@@ -483,7 +482,7 @@ export function Products({
                         }`}
                       >
                         <div className="overflow-hidden">
-                          <div className="flex h-[6.25rem] items-start pl-[3.25rem] pr-2.5 pt-2 sm:h-[5.25rem]">
+                          <div className="flex h-[5.75rem] items-start pl-3 pr-2 pt-2 sm:h-[3.75rem] sm:pl-[3.25rem] sm:pr-2.5 lg:h-[5.25rem]">
                             <p className="line-clamp-4 text-justify text-sm leading-snug text-slate-600">
                               <strong className="font-semibold text-slate-900">
                                 {product.highlight}.
@@ -499,24 +498,24 @@ export function Products({
               </div>
 
               {/* Uniformly aligned Bottom Action Buttons */}
-              <div className="mt-6 flex items-center gap-2.5 sm:gap-3">
+              <div className="mt-5 flex flex-nowrap items-center gap-2 sm:mt-6 sm:gap-3">
                 <a
                   href={activeProduct.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ backgroundColor: activeProduct.accent }}
-                  className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-md transition-all hover:brightness-90 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:gap-2.5 sm:px-5 sm:text-sm"
+                  className="group inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-xs font-semibold text-white shadow-md transition-all hover:brightness-90 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:flex-initial sm:gap-2.5 sm:px-5 sm:py-3 sm:text-sm"
                 >
                   <span>Explore {activeProduct.name}</span>
                   <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-4 sm:w-4"
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-4 sm:w-4"
                     aria-hidden="true"
                   />
                 </a>
 
                 <a
                   href="#contact"
-                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:px-5 sm:text-sm"
+                  className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:flex-initial sm:px-5 sm:py-3 sm:text-sm"
                 >
                   Request a Demo
                 </a>
@@ -528,12 +527,12 @@ export function Products({
               ref={stageRef}
               onPointerEnter={() => setPointerWindow('cards', true)}
               onPointerLeave={() => setPointerWindow('cards', false)}
-              className="relative flex w-full select-none items-center justify-center py-2 sm:py-6"
+              className="relative flex w-full min-w-0 select-none items-center justify-center py-2 sm:py-6"
               aria-label="Product showcase; scroll or click a product tab to switch products"
             >
               {/* Soft radial ambient glow behind the devices */}
               <div
-                className="pointer-events-none absolute right-6 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full blur-3xl"
+                className="pointer-events-none absolute right-6 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full blur-3xl sm:h-96 sm:w-96"
                 aria-hidden="true"
                 style={{
                   background: `radial-gradient(circle, ${activeProduct.accent} 0%, transparent 70%)`,
@@ -626,8 +625,8 @@ export function Products({
                   })}
                 </div>
 
-                {/* Locked-in-Place Straight Desktop + Mobile Showcase (Flush Left, Contained Bottom) */}
-                <div className="relative z-20 mt-2.5 pb-14 sm:pb-6">
+                {/* Locked-in-Place Straight Desktop + Mobile Showcase (Flush Left, Contained Bottom on Mobile/Tablet/Desktop) */}
+                <div className="relative z-20 mt-3 pb-16 sm:mt-2.5 sm:pb-24 md:pb-28 lg:pb-12">
                   {/* Straight Large Desktop Laptop */}
                   <div className="w-[82%]">
                     <div className="overflow-hidden rounded-t-[12px] border-[3.5px] border-b-0 border-slate-900 bg-white shadow-[0_20px_42px_-12px_rgba(15,23,42,0.34)] sm:rounded-t-[14px] sm:border-[4px] sm:border-b-0">

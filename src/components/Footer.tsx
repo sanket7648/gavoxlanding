@@ -35,72 +35,76 @@ function FooterColumn({
 }) {
   return (
     <div className={className}>
-      <h3 className="text-sm font-semibold uppercase tracking-widest text-slate-600">{title}</h3>
-      <div className="mt-4 flex flex-col gap-2.5">{children}</div>
+      <h3 className="text-xs font-semibold uppercase tracking-widest text-[#006d68] sm:text-sm">
+        {title}
+      </h3>
+      <div className="mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-2.5">{children}</div>
     </div>
   );
 }
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-ink-700/60 bg-white/70">
-      <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:max-w-xs">
+    <footer className="relative border-t border-[#006d68]/15 bg-[#e9f5f4]">
+      <div className="mx-auto w-full max-w-7xl px-5 pb-5 pt-9 sm:px-8 sm:pb-6 sm:pt-14 lg:px-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4 lg:gap-12">
+          <div className="col-span-2 lg:order-1 lg:col-span-1 lg:max-w-xs">
             <div className="-translate-x-4">
               <BrandMark size="md" />
             </div>
-            <p className="mt-4 text-justify text-sm leading-relaxed text-slate-600">
+            <p className="mt-3 text-justify text-sm leading-relaxed text-slate-700 sm:mt-4">
               A technology solutions company delivering software development, financial
               technology, SaaS platforms and technical consultancy to businesses worldwide.
             </p>
           </div>
 
-          <FooterColumn title="Company" className="lg:translate-x-8">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-slate-600 transition-colors hover:text-slate-950"
-              >
-                {link.label}
-              </a>
-            ))}
-          </FooterColumn>
+          <div className="flex flex-col gap-7 lg:contents">
+            <FooterColumn title="Company" className="lg:order-2 lg:translate-x-8">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm text-slate-700 transition-colors hover:text-[#006d68]"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </FooterColumn>
 
-          <FooterColumn title="Services">
+            <FooterColumn title="Products" className="lg:order-4">
+              {PRODUCTS.map((product) => (
+                <a
+                  key={product.name}
+                  href={product.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-slate-700 transition-colors hover:text-[#006d68]"
+                >
+                  {product.name}
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              ))}
+            </FooterColumn>
+          </div>
+
+          <FooterColumn title="Services" className="lg:order-3">
             {SERVICES.map((service) => (
               <a
                 key={service}
                 href="#services"
-                className="text-sm text-slate-600 transition-colors hover:text-slate-950"
+                className="text-sm text-slate-700 transition-colors hover:text-[#006d68]"
               >
                 {service}
               </a>
             ))}
           </FooterColumn>
-
-          <FooterColumn title="Products">
-            {PRODUCTS.map((product) => (
-              <a
-                key={product.name}
-                href={product.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-slate-600 transition-colors hover:text-slate-950"
-              >
-                {product.name}
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            ))}
-          </FooterColumn>
         </div>
 
-        <div className="mt-14 flex flex-col items-center gap-3 border-t border-ink-700/60 pt-8 sm:flex-row sm:justify-between">
-          <p className="text-sm text-slate-500">
+        <div className="mt-8 flex flex-col items-start gap-1.5 border-t border-[#006d68]/15 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+          <p className="text-xs text-slate-600 sm:text-sm">
             &copy; {new Date().getFullYear()} Gavox Global. All rights reserved.
           </p>
-          <p className="text-sm font-medium text-slate-600">
+          <p className="text-xs font-medium text-[#006d68] sm:text-sm">
             Engineering Tomorrow&rsquo;s Digital Solutions.
           </p>
         </div>
