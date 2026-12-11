@@ -73,29 +73,11 @@ const PRODUCTS: Product[] = [
   },
 ];
 
-const WHEEL_DELTA_THRESHOLD = 55;
-const WHEEL_LOCK_MS = 220;
 const TRANSITION_MS = 420;
 const DEFAULT_AUTOPLAY_MS = 5200;
 
 function wrapIndex(index: number, length: number) {
   return ((index % length) + length) % length;
-}
-
-function isPointInsideWindow(
-  clientX: number,
-  clientY: number,
-  element: HTMLElement | null,
-): boolean {
-  if (!element) return false;
-  const rect = element.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return false;
-  return (
-    clientX >= rect.left &&
-    clientX <= rect.right &&
-    clientY >= rect.top &&
-    clientY <= rect.bottom
-  );
 }
 
 export function Products({
@@ -112,24 +94,15 @@ export function Products({
 
   const pointerInsideNameWindowRef = useRef(false);
   const pointerInsideCardWindowRef = useRef(false);
-  const isTouchHoldingRef = useRef(false);
   const isPausedRef = useRef(false);
   const progressElapsedRef = useRef(0);
   const autoPlayRafRef = useRef<number | null>(null);
-
-  const wheelAccumulatorRef = useRef(0);
-  const wheelLockedRef = useRef(false);
-  const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const touchHandledRef = useRef(false);
 
   const productCount = PRODUCTS.length;
 
   const syncPausedState = useCallback(() => {
     isPausedRef.current =
-      pointerInsideNameWindowRef.current ||
-      pointerInsideCardWindowRef.current ||
-      isTouchHoldingRef.current;
+      pointerInsideNameWindowRef.current || pointerInsideCardWindowRef.current;
   }, []);
 
   const syncProgressBarDOM = useCallback((index: number, ratio: number) => {
@@ -176,12 +149,6 @@ export function Products({
         pointerInsideCardWindowRef.current = inside;
       }
       syncPausedState();
-      if (
-        !pointerInsideNameWindowRef.current &&
-        !pointerInsideCardWindowRef.current
-      ) {
-        wheelAccumulatorRef.current = 0;
-      }
     },
     [syncPausedState],
   );
@@ -194,7 +161,7 @@ export function Products({
     return () => mediaQuery.removeEventListener('change', updatePreference);
   }, []);
 
-  // Smooth bottom progress bar + infinite auto-advance loop (pauses on mouse hover or active touch hold)
+  // Smooth bottom progress bar + infinite auto-advance loop (pauses on mouse hover)
   useEffect(() => {
     if (reducedMotion || autoPlayMs <= 0) {
       syncProgressBarDOM(activeIndexRef.current, 1);
@@ -232,127 +199,8 @@ export function Products({
     };
   }, [autoPlayMs, reducedMotion, stepProduct, syncProgressBarDOM]);
 
-  // Strictly attach non-passive wheel listeners ONLY to the left text window and right card window
-  useEffect(() => {
-    const nameWindow = nameWindowRef.current;
-    const cardWindow = stageRef.current;
-    const windows = [nameWindow, cardWindow].filter(
-      (el): el is HTMLDivElement => el !== null,
-    );
-    if (windows.length === 0) return;
-
-    const handleWheel = (event: WheelEvent) => {
-      const insideNames =
-        pointerInsideNameWindowRef.current ||
-        isPointInsideWindow(event.clientX, event.clientY, nameWindow);
-      const insideCards =
-        pointerInsideCardWindowRef.current ||
-        isPointInsideWindow(event.clientX, event.clientY, cardWindow);
-
-      // Outside both windows -> allow normal page scroll
-      if (!insideNames && !insideCards) return;
-
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      if (Math.abs(event.deltaY) < 1) return;
-
-      // Infinite back-and-forth wheel scrolling strictly inside either window
-      event.preventDefault();
-
-      if (wheelLockedRef.current) return;
-
-      wheelAccumulatorRef.current += event.deltaY;
-      if (Math.abs(wheelAccumulatorRef.current) < WHEEL_DELTA_THRESHOLD) return;
-
-      const direction: 1 | -1 = wheelAccumulatorRef.current > 0 ? 1 : -1;
-      wheelAccumulatorRef.current = 0;
-      wheelLockedRef.current = true;
-
-      stepProduct(direction);
-
-      wheelTimerRef.current = window.setTimeout(() => {
-        wheelLockedRef.current = false;
-      }, WHEEL_LOCK_MS);
-    };
-
-    windows.forEach((el) =>
-      el.addEventListener('wheel', handleWheel, { passive: false }),
-    );
-    return () => {
-      windows.forEach((el) => el.removeEventListener('wheel', handleWheel));
-    };
-  }, [stepProduct]);
-
-  // Touch swipe inside the showcase window on mobile/tablet
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) {
-        touchStartRef.current = null;
-        return;
-      }
-      const touch = event.touches[0];
-      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-      touchHandledRef.current = false;
-      isTouchHoldingRef.current = true;
-      syncPausedState();
-    };
-
-    const handleTouchMove = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      const start = touchStartRef.current;
-      if (!touch || !start || event.touches.length !== 1) return;
-
-      const deltaX = start.x - touch.clientX;
-      const deltaY = start.y - touch.clientY;
-      const primaryDelta =
-        Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
-
-      if (Math.abs(deltaY) > Math.abs(deltaX)) {
-        event.preventDefault();
-      }
-
-      if (
-        touchHandledRef.current ||
-        Math.abs(primaryDelta) < 42 ||
-        wheelLockedRef.current
-      ) {
-        return;
-      }
-
-      touchHandledRef.current = true;
-      wheelLockedRef.current = true;
-      stepProduct(primaryDelta > 0 ? 1 : -1);
-
-      wheelTimerRef.current = window.setTimeout(() => {
-        wheelLockedRef.current = false;
-      }, WHEEL_LOCK_MS);
-    };
-
-    const handleTouchEnd = () => {
-      touchStartRef.current = null;
-      touchHandledRef.current = false;
-      isTouchHoldingRef.current = false;
-      syncPausedState();
-    };
-
-    stage.addEventListener('touchstart', handleTouchStart, { passive: true });
-    stage.addEventListener('touchmove', handleTouchMove, { passive: false });
-    stage.addEventListener('touchend', handleTouchEnd, { passive: true });
-    stage.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-
-    return () => {
-      stage.removeEventListener('touchstart', handleTouchStart);
-      stage.removeEventListener('touchmove', handleTouchMove);
-      stage.removeEventListener('touchend', handleTouchEnd);
-      stage.removeEventListener('touchcancel', handleTouchEnd);
-    };
-  }, [stepProduct, syncPausedState]);
-
   useEffect(
     () => () => {
-      if (wheelTimerRef.current) window.clearTimeout(wheelTimerRef.current);
       if (autoPlayRafRef.current !== null) {
         window.cancelAnimationFrame(autoPlayRafRef.current);
       }
@@ -402,7 +250,7 @@ export function Products({
                 Products Built to Make a Difference.
               </h2>
 
-              {/* Left Interactive Text / Accordion Window (Wheel-Gated & Mouse-Hover Paused) */}
+              {/* Left Interactive Text / Accordion Window */}
               <div
                 ref={nameWindowRef}
                 onPointerEnter={(e) => {
@@ -540,7 +388,7 @@ export function Products({
               </div>
             </div>
 
-            {/* Right Column: Straight Large Desktop + Lower Mobile Tucked Slightly Over Right Edge (Wheel-Gated & Mouse-Hover Paused) */}
+            {/* Right Column: Straight Large Desktop + Lower Mobile Tucked Slightly Over Right Edge */}
             <div
               ref={stageRef}
               onPointerEnter={(e) => {
@@ -550,7 +398,7 @@ export function Products({
                 if (e.pointerType === 'mouse') setPointerWindow('cards', false);
               }}
               className="relative flex w-full min-w-0 select-none items-center justify-center py-2 sm:py-6"
-              aria-label="Product showcase; scroll or click a product tab to switch products"
+              aria-label="Product showcase; click a product tab to switch products"
             >
               {/* Soft radial ambient glow behind the devices */}
               <div
