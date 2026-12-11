@@ -112,6 +112,7 @@ export function Products({
 
   const pointerInsideNameWindowRef = useRef(false);
   const pointerInsideCardWindowRef = useRef(false);
+  const isTouchHoldingRef = useRef(false);
   const isPausedRef = useRef(false);
   const progressElapsedRef = useRef(0);
   const autoPlayRafRef = useRef<number | null>(null);
@@ -123,6 +124,13 @@ export function Products({
   const touchHandledRef = useRef(false);
 
   const productCount = PRODUCTS.length;
+
+  const syncPausedState = useCallback(() => {
+    isPausedRef.current =
+      pointerInsideNameWindowRef.current ||
+      pointerInsideCardWindowRef.current ||
+      isTouchHoldingRef.current;
+  }, []);
 
   const syncProgressBarDOM = useCallback((index: number, ratio: number) => {
     const clamped = Math.max(0, Math.min(1, ratio));
@@ -160,19 +168,23 @@ export function Products({
     [goToProduct, infiniteLoop, productCount],
   );
 
-  const setPointerWindow = (windowName: 'names' | 'cards', inside: boolean) => {
-    if (windowName === 'names') {
-      pointerInsideNameWindowRef.current = inside;
-    } else {
-      pointerInsideCardWindowRef.current = inside;
-    }
-    const insideEither =
-      pointerInsideNameWindowRef.current || pointerInsideCardWindowRef.current;
-    isPausedRef.current = insideEither;
-    if (!insideEither) {
-      wheelAccumulatorRef.current = 0;
-    }
-  };
+  const setPointerWindow = useCallback(
+    (windowName: 'names' | 'cards', inside: boolean) => {
+      if (windowName === 'names') {
+        pointerInsideNameWindowRef.current = inside;
+      } else {
+        pointerInsideCardWindowRef.current = inside;
+      }
+      syncPausedState();
+      if (
+        !pointerInsideNameWindowRef.current &&
+        !pointerInsideCardWindowRef.current
+      ) {
+        wheelAccumulatorRef.current = 0;
+      }
+    },
+    [syncPausedState],
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -182,7 +194,7 @@ export function Products({
     return () => mediaQuery.removeEventListener('change', updatePreference);
   }, []);
 
-  // Smooth bottom progress bar + infinite auto-advance loop
+  // Smooth bottom progress bar + infinite auto-advance loop (pauses on mouse hover or active touch hold)
   useEffect(() => {
     if (reducedMotion || autoPlayMs <= 0) {
       syncProgressBarDOM(activeIndexRef.current, 1);
@@ -283,7 +295,8 @@ export function Products({
       const touch = event.touches[0];
       touchStartRef.current = { x: touch.clientX, y: touch.clientY };
       touchHandledRef.current = false;
-      isPausedRef.current = true;
+      isTouchHoldingRef.current = true;
+      syncPausedState();
     };
 
     const handleTouchMove = (event: TouchEvent) => {
@@ -320,7 +333,8 @@ export function Products({
     const handleTouchEnd = () => {
       touchStartRef.current = null;
       touchHandledRef.current = false;
-      isPausedRef.current = false;
+      isTouchHoldingRef.current = false;
+      syncPausedState();
     };
 
     stage.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -334,7 +348,7 @@ export function Products({
       stage.removeEventListener('touchend', handleTouchEnd);
       stage.removeEventListener('touchcancel', handleTouchEnd);
     };
-  }, [stepProduct]);
+  }, [stepProduct, syncPausedState]);
 
   useEffect(
     () => () => {
@@ -388,11 +402,15 @@ export function Products({
                 Products Built to Make a Difference.
               </h2>
 
-              {/* Left Interactive Text / Accordion Window (Wheel-Gated) */}
+              {/* Left Interactive Text / Accordion Window (Wheel-Gated & Mouse-Hover Paused) */}
               <div
                 ref={nameWindowRef}
-                onPointerEnter={() => setPointerWindow('names', true)}
-                onPointerLeave={() => setPointerWindow('names', false)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') setPointerWindow('names', true);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === 'mouse') setPointerWindow('names', false);
+                }}
                 className="mt-5 space-y-1.5 sm:mt-6"
                 aria-label="Product list"
               >
@@ -522,11 +540,15 @@ export function Products({
               </div>
             </div>
 
-            {/* Right Column: Straight Large Desktop + Lower Mobile Tucked Slightly Over Right Edge (Wheel-Gated) */}
+            {/* Right Column: Straight Large Desktop + Lower Mobile Tucked Slightly Over Right Edge (Wheel-Gated & Mouse-Hover Paused) */}
             <div
               ref={stageRef}
-              onPointerEnter={() => setPointerWindow('cards', true)}
-              onPointerLeave={() => setPointerWindow('cards', false)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setPointerWindow('cards', true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') setPointerWindow('cards', false);
+              }}
               className="relative flex w-full min-w-0 select-none items-center justify-center py-2 sm:py-6"
               aria-label="Product showcase; scroll or click a product tab to switch products"
             >
@@ -637,24 +659,31 @@ export function Products({
                         <span className="h-[2.5px] w-[2.5px] rounded-full bg-slate-600" />
                       </div>
 
-                      <div className="w-full overflow-hidden rounded-t-[2px] bg-white">
-                        <img
-                          src={activeProduct.desktopImage}
-                          alt={`${activeProduct.name} desktop interface`}
-                          className="block h-auto w-full object-left-top"
-                          draggable={false}
-                          onError={(e) => {
-                            if (
-                              activeProduct.fallbackDesktopImage &&
-                              !e.currentTarget.src.endsWith(
-                                activeProduct.fallbackDesktopImage,
-                              )
-                            ) {
-                              e.currentTarget.src =
-                                activeProduct.fallbackDesktopImage;
-                            }
-                          }}
-                        />
+                      <div className="relative w-full overflow-hidden rounded-t-[2px] bg-white">
+                        {PRODUCTS.map((product, index) => (
+                          <img
+                            key={product.name}
+                            src={product.desktopImage}
+                            alt={`${product.name} desktop interface`}
+                            className={`block h-auto w-full object-left-top ${
+                              index === activeIndex
+                                ? 'relative z-10 opacity-100'
+                                : 'pointer-events-none absolute inset-0 z-0 opacity-0'
+                            }`}
+                            draggable={false}
+                            onError={(e) => {
+                              if (
+                                product.fallbackDesktopImage &&
+                                !e.currentTarget.src.endsWith(
+                                  product.fallbackDesktopImage,
+                                )
+                              ) {
+                                e.currentTarget.src =
+                                  product.fallbackDesktopImage;
+                              }
+                            }}
+                          />
+                        ))}
                       </div>
                     </div>
 
@@ -667,7 +696,7 @@ export function Products({
                     </div>
                   </div>
 
-                  {/* Straight Mobile Phone — stationary image alignment with zero shift */}
+                  {/* Straight Mobile Phone — pre-mounted images for instant switching */}
                   <div
                     className="absolute z-20 w-[24%] sm:w-[23%]"
                     style={{
@@ -681,12 +710,19 @@ export function Products({
                           className="pointer-events-none absolute left-1/2 top-1.5 z-20 h-1 w-1 -translate-x-1/2 rounded-full bg-slate-950/85 sm:top-2 sm:h-1.5 sm:w-1.5"
                           aria-hidden="true"
                         />
-                        <img
-                          src={activeProduct.mobileImage}
-                          alt={`${activeProduct.name} mobile interface`}
-                          className="h-full w-full object-cover object-top"
-                          draggable={false}
-                        />
+                        {PRODUCTS.map((product, index) => (
+                          <img
+                            key={product.name}
+                            src={product.mobileImage}
+                            alt={`${product.name} mobile interface`}
+                            className={`absolute inset-0 h-full w-full object-cover object-top ${
+                              index === activeIndex
+                                ? 'z-10 opacity-100'
+                                : 'pointer-events-none z-0 opacity-0'
+                            }`}
+                            draggable={false}
+                          />
+                        ))}
                       </div>
                     </div>
                   </div>
