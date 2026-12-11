@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
@@ -92,6 +92,7 @@ function wrapIndex(index: number, length: number) {
 }
 
 function shortestDelta(index: number, position: number, length: number) {
+  // Keep each card on its shortest signed path around the circular track.
   return ((((index - position + length / 2) % length) + length) % length) - length / 2;
 }
 
@@ -100,16 +101,20 @@ function nearestPosition(index: number, position: number, length: number) {
 }
 
 export function Services({
-  infiniteLoop = false,
+  infiniteLoop = true,
   releasePageScrollAtEnds = true,
 }: ServicesProps) {
   const [currentPos, setCurrentPos] = useState(0);
-  const [targetPos, setTargetPos] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [mobile, setMobile] = useState(false);
   const currentPosRef = useRef(0);
   const targetPosRef = useRef(0);
+  const rafIdRef = useRef<number | null>(null);
+  const nameRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+  const pagerRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const mobileNameRef = useRef<HTMLSpanElement>(null);
   const interactionRef = useRef<HTMLDivElement>(null);
   const flatTrackRef = useRef<HTMLDivElement>(null);
   const wheelAccumulatorRef = useRef(0);
@@ -128,6 +133,8 @@ export function Services({
     axis: 'undecided' | 'horizontal' | 'vertical';
   } | null>(null);
   const serviceCount = SERVICES.length;
+  const radiusX = mobile ? 210 : 340;
+  const radiusZ = mobile ? 160 : 280;
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -145,30 +152,158 @@ export function Services({
     };
   }, []);
 
-  useEffect(() => {
-    if (reducedMotion) {
-      currentPosRef.current = targetPosRef.current;
-      setCurrentPos(targetPosRef.current);
-      return;
-    }
+  const updateCarouselElements = useCallback((position: number) => {
+    if (reducedMotion) return;
 
-    let frame = 0;
-    const animate = () => {
+    const activeIndex = infiniteLoop
+      ? wrapIndex(Math.round(position), serviceCount)
+      : Math.max(0, Math.min(serviceCount - 1, Math.round(position)));
+
+    SERVICES.forEach((_, index) => {
+      const delta = infiniteLoop
+        ? shortestDelta(index, position, serviceCount)
+        : index - position;
+      const distance = Math.abs(delta);
+      const active = index === activeIndex;
+      const name = nameRefs.current[index];
+      if (name) {
+        const x = (1 - Math.cos(delta * 0.35)) * -24;
+        const scale = Math.max(0.78, 1 - distance * 0.08);
+        const opacity = distance > 3.2 ? 0 : Math.max(0.12, 1 - distance * 0.3);
+        name.style.transform =
+          `translate3d(${x}px, calc(-50% + ${delta * 56}px), 0) scale(${scale})`;
+        name.style.opacity = String(opacity);
+        name.style.zIndex = String(10 - Math.round(distance));
+        name.setAttribute('aria-current', String(active));
+        name.classList.toggle('text-brand-600', active);
+        name.classList.toggle('text-slate-500', !active);
+        const marker = name.querySelector<HTMLElement>('[data-service-marker]');
+        if (marker) {
+          marker.classList.toggle('scale-100', active);
+          marker.classList.toggle('scale-75', !active);
+          marker.classList.toggle('bg-brand-500', active);
+          marker.classList.toggle('bg-slate-300', !active);
+          marker.classList.toggle(
+            'shadow-[0_0_16px_rgba(0,165,165,0.65)]',
+            active,
+          );
+        }
+        const activeBar = name.querySelector<HTMLElement>('[data-service-active]');
+        if (activeBar) activeBar.style.opacity = active ? '1' : '0';
+      }
+
+      const card = cardRefs.current[index];
+      if (!card) return;
+
+      const theta = delta * STEP_ANGLE;
+      const cosine = Math.cos(theta);
+      const hidden = cosine <= 0 || distance > 3.2;
+      const x = Math.sin(theta) * radiusX;
+      const z = (cosine - 1) * radiusZ;
+      const rotation = theta * (180 / Math.PI) * 0.85;
+      const scale = Math.max(0.74, 1 - distance * 0.11);
+      const opacity = hidden ? 0 : Math.min(1, cosine);
+      const lift = Math.max(0, 1 - distance) * (mobile ? 48 : 96);
+
+      card.style.transform =
+        `translate(-50%, -50%) translate3d(${x}px, 0, ${z + lift}px) rotateY(${rotation}deg) scale(${scale})`;
+      card.style.opacity = String(opacity);
+      card.style.filter = active ? 'none' : 'blur(1px)';
+      card.style.zIndex = String(Math.round(cosine * 100));
+      card.style.pointerEvents = hidden ? 'none' : 'auto';
+      card.setAttribute('aria-hidden', String(hidden));
+      card.setAttribute('aria-current', String(active));
+      card.classList.toggle('border-brand-400/50', active);
+      card.classList.toggle('shadow-brand-500/15', active);
+      card.classList.toggle('border-ink-700/60', !active);
+      card.classList.toggle('shadow-slate-900/10', !active);
+      const content = card.querySelector<HTMLElement>('[data-service-content]');
+      if (content) content.classList.toggle('pointer-events-none', !active);
+      const link = card.querySelector<HTMLAnchorElement>('a');
+      if (link) {
+        link.tabIndex = active ? 0 : -1;
+        link.setAttribute('aria-hidden', String(!active));
+      }
+
+      const pager = pagerRefs.current[index];
+      if (pager) {
+        pager.setAttribute('aria-current', String(active));
+        pager.classList.toggle('w-7', active);
+        pager.classList.toggle('bg-brand-500', active);
+        pager.classList.toggle('w-2.5', !active);
+        pager.classList.toggle('bg-slate-300', !active);
+      }
+    });
+    if (mobileNameRef.current) {
+      mobileNameRef.current.textContent = SERVICES[activeIndex].name;
+    }
+  }, [infiniteLoop, mobile, radiusX, radiusZ, reducedMotion, serviceCount]);
+  const updateCarouselElementsRef = useRef(updateCarouselElements);
+  updateCarouselElementsRef.current = updateCarouselElements;
+
+  useLayoutEffect(() => {
+    updateCarouselElementsRef.current(currentPosRef.current);
+  }, [updateCarouselElements]);
+
+  const startAnimation = useCallback(() => {
+    if (reducedMotion || rafIdRef.current !== null) return;
+    let previousFrameTime: number | null = null;
+    const animate = (timestamp: number) => {
       const difference = targetPosRef.current - currentPosRef.current;
       if (Math.abs(difference) < 0.001) {
         currentPosRef.current = targetPosRef.current;
-        setCurrentPos(targetPosRef.current);
+        updateCarouselElementsRef.current(currentPosRef.current);
+        const activeIndex = infiniteLoop
+          ? wrapIndex(Math.round(currentPosRef.current), serviceCount)
+          : Math.max(0, Math.min(serviceCount - 1, Math.round(currentPosRef.current)));
+        setCurrentPos(activeIndex);
+        rafIdRef.current = null;
         return;
       }
 
-      currentPosRef.current += difference * 0.12;
-      setCurrentPos(currentPosRef.current);
-      frame = window.requestAnimationFrame(animate);
+      // One RAF loop owns all interpolated card/list transforms; no CSS transform transitions compete with it.
+      const elapsed = previousFrameTime === null
+        ? 16.67
+        : Math.min(timestamp - previousFrameTime, 50);
+      previousFrameTime = timestamp;
+      const easing = 1 - Math.pow(0.88, elapsed / 16.67);
+      currentPosRef.current += difference * easing;
+      updateCarouselElementsRef.current(currentPosRef.current);
+      rafIdRef.current = window.requestAnimationFrame(animate);
     };
 
-    frame = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frame);
-  }, [targetPos, reducedMotion]);
+    rafIdRef.current = window.requestAnimationFrame(animate);
+  }, [infiniteLoop, reducedMotion, serviceCount]);
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+
+    currentPosRef.current = targetPosRef.current;
+    const activeIndex = infiniteLoop
+      ? wrapIndex(Math.round(targetPosRef.current), serviceCount)
+      : Math.max(0, Math.min(serviceCount - 1, Math.round(targetPosRef.current)));
+    setCurrentPos(activeIndex);
+    const track = flatTrackRef.current;
+    if (track) {
+      track.scrollTo({
+        left: targetPosRef.current * track.clientWidth,
+        behavior: 'auto',
+      });
+    }
+  }, [infiniteLoop, reducedMotion, serviceCount]);
+
+  useEffect(
+    () => () => {
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(
     () => () => {
@@ -185,11 +320,13 @@ export function Services({
       ? wrapIndex(Math.round(requestedPosition), serviceCount)
       : requestedPosition;
     targetPosRef.current = nextPosition;
-    setTargetPos(nextPosition);
 
     if (reducedMotion) {
       currentPosRef.current = nextPosition;
-      setCurrentPos(nextPosition);
+      const activeIndex = infiniteLoop
+        ? wrapIndex(Math.round(nextPosition), serviceCount)
+        : Math.max(0, Math.min(serviceCount - 1, Math.round(nextPosition)));
+      setCurrentPos(activeIndex);
       const track = flatTrackRef.current;
       if (track) {
         track.scrollTo({
@@ -197,8 +334,10 @@ export function Services({
           behavior: 'auto',
         });
       }
+    } else {
+      startAnimation();
     }
-  }, [infiniteLoop, reducedMotion, serviceCount]);
+  }, [infiniteLoop, reducedMotion, serviceCount, startAnimation]);
 
   const step = (direction: number) => moveTo(targetPosRef.current + direction);
 
@@ -344,8 +483,6 @@ export function Services({
   const activeIndex = infiniteLoop
     ? wrapIndex(Math.round(currentPos), serviceCount)
     : Math.max(0, Math.min(serviceCount - 1, Math.round(currentPos)));
-  const radiusX = mobile ? 210 : 340;
-  const radiusZ = mobile ? 160 : 280;
 
   return (
     <Section id="services" className="min-h-[85vh] overflow-hidden">
@@ -389,6 +526,7 @@ export function Services({
             data-service-name
             aria-current="true"
             className="rounded-full border border-brand-400 bg-brand-500 px-4 py-2 text-sm font-semibold text-white"
+            ref={mobileNameRef}
           >
             {SERVICES[activeIndex].name}
           </span>
@@ -400,28 +538,17 @@ export function Services({
             aria-label="Service names"
           >
             {SERVICES.map((service, index) => {
-              const delta = infiniteLoop
-                ? shortestDelta(index, currentPos, serviceCount)
-                : index - currentPos;
-              const distance = Math.abs(delta);
-              const x = (1 - Math.cos(delta * 0.35)) * -24;
-              const scale = Math.max(0.78, 1 - distance * 0.08);
-              const opacity = distance > 3.2 ? 0 : Math.max(0.12, 1 - distance * 0.3);
               const active = index === activeIndex;
 
               return (
                 <button
                   key={service.name}
+                  ref={(element) => {
+                    nameRefs.current[index] = element;
+                  }}
                   type="button"
                   data-service-name
-                  className={`absolute left-0 top-1/2 flex w-full items-center gap-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 ${
-                    active ? 'text-brand-600' : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                  style={{
-                    transform: `translate3d(${x}px, calc(-50% + ${delta * 56}px), 0) scale(${scale})`,
-                    opacity,
-                    zIndex: 10 - Math.round(distance),
-                  }}
+                  className="absolute left-0 top-1/2 flex w-full items-center gap-4 text-left text-slate-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 hover:text-slate-800"
                   aria-current={active ? 'true' : undefined}
                   onClick={() => {
                     if (suppressClickRef.current) {
@@ -432,22 +559,19 @@ export function Services({
                   }}
                 >
                   <span
-                    className={`h-2.5 w-2.5 shrink-0 rounded-full transition-all ${
-                      active
-                        ? 'scale-100 bg-brand-500 shadow-[0_0_16px_rgba(0,165,165,0.65)]'
-                        : 'scale-75 bg-slate-300'
-                    }`}
+                    data-service-marker
+                    className="h-2.5 w-2.5 shrink-0 scale-75 rounded-full bg-slate-300 transition-all"
                     aria-hidden="true"
                   />
                   <span className="font-display text-xl font-bold tracking-tight lg:text-2xl">
                     {service.name}
                   </span>
-                  {active && (
-                    <span
-                      className="ml-auto h-8 w-1 rounded-full bg-brand-500"
-                      aria-hidden="true"
-                    />
-                  )}
+                  <span
+                    data-service-active
+                    className="pointer-events-none absolute right-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-full bg-brand-500"
+                    style={{ opacity: active ? 1 : 0 }}
+                    aria-hidden="true"
+                  />
                 </button>
               );
             })}
@@ -465,7 +589,6 @@ export function Services({
                 currentPosRef.current = position;
                 targetPosRef.current = position;
                 setCurrentPos(position);
-                setTargetPos(position);
               }}
             >
               {SERVICES.map((service, index) => (
@@ -509,46 +632,22 @@ export function Services({
                 style={{ transformStyle: 'preserve-3d' }}
               >
                 {SERVICES.map((service, index) => {
-                  const delta = infiniteLoop
-                    ? shortestDelta(index, currentPos, serviceCount)
-                    : index - currentPos;
-                  const theta = delta * STEP_ANGLE;
-                  const cosine = Math.cos(theta);
-                  const hidden = cosine < -0.1;
-                  const x = Math.sin(theta) * radiusX;
-                  const z = (cosine - 1) * radiusZ;
-                  const rotateY = theta * (180 / Math.PI) * 0.85;
-                  const scale = Math.max(0.74, 1 - Math.abs(delta) * 0.11);
-                  const opacity = hidden
-                    ? 0
-                    : Math.max(0.16, 1 - Math.abs(delta) * 0.24);
                   const active = index === activeIndex;
 
                   return (
                     <article
                       key={service.name}
-                      className={`absolute left-1/2 top-1/2 flex h-[410px] flex-col overflow-hidden rounded-3xl border p-6 shadow-2xl sm:p-8 ${
-                        active
-                          ? 'border-brand-400/50 bg-white shadow-brand-500/15'
-                          : 'border-ink-700/60 bg-white shadow-slate-900/10'
-                      }`}
+                      ref={(element) => {
+                        cardRefs.current[index] = element;
+                      }}
+                      className="absolute left-1/2 top-1/2 flex h-[410px] flex-col overflow-hidden rounded-3xl border border-ink-700/60 bg-white p-6 shadow-2xl shadow-slate-900/10 sm:p-8"
                       style={{
                         width: mobile ? 'min(300px, calc(100vw - 3rem))' : '340px',
-                        transform: `translate(-50%, -50%) translate3d(${x}px, 0, ${z + (active ? (mobile ? 48 : 96) : 0)}px) rotateY(${rotateY}deg) scale(${scale})`,
                         transformStyle: 'preserve-3d',
-                        opacity,
-                        filter: active ? 'none' : `blur(${Math.min(3, Math.abs(delta) * 0.8)}px)`,
-                        zIndex: Math.round(cosine * 100),
-                        pointerEvents: hidden ? 'none' : 'auto',
-                        transition:
-                          reducedMotion || dragging
-                            ? 'none'
-                            : 'transform 80ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out',
                       }}
                       aria-roledescription="slide"
                       aria-label={`${index + 1} of ${serviceCount}: ${service.name}`}
                       aria-current={active ? 'true' : undefined}
-                      aria-hidden={hidden}
                       onClick={() => {
                         if (suppressClickRef.current) {
                           suppressClickRef.current = false;
@@ -557,7 +656,7 @@ export function Services({
                         if (!active) selectService(index);
                       }}
                     >
-                      <div className={active ? 'contents' : 'pointer-events-none contents'}>
+                      <div data-service-content className="contents pointer-events-none">
                         <ServiceCardContent
                           service={service}
                           index={index}
@@ -588,6 +687,9 @@ export function Services({
           {SERVICES.map((service, index) => (
             <button
               key={service.name}
+              ref={(element) => {
+                pagerRefs.current[index] = element;
+              }}
               type="button"
               className={`h-2.5 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${
                 index === activeIndex

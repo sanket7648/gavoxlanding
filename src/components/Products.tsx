@@ -62,7 +62,7 @@ const STEP_ANGLE = 0.44;
 const WHEEL_DELTA_THRESHOLD = 48;
 const WHEEL_LOCK_MS = 140;
 const DRAG_PIXELS_PER_STEP = 112;
-const INFINITE_LOOP = false;
+const INFINITE_LOOP = true;
 
 function wrapIndex(index: number, length: number) {
   return ((index % length) + length) % length;
@@ -78,6 +78,7 @@ function nearestPosition(index: number, position: number, length: number) {
 
 export function Products() {
   const [currentPos, setCurrentPos] = useState(0);
+  const [targetPos, setTargetPos] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [dragging, setDragging] = useState(false);
   const currentPosRef = useRef(0);
@@ -86,8 +87,6 @@ export function Products() {
   const wheelAccumulatorRef = useRef(0);
   const wheelLockedRef = useRef(false);
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const touchGestureHandledRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startY: number;
@@ -106,6 +105,31 @@ export function Products() {
     return () => mediaQuery.removeEventListener('change', updateMotionPreference);
   }, []);
 
+  useEffect(() => {
+    if (reducedMotion) {
+      currentPosRef.current = targetPosRef.current;
+      setCurrentPos(targetPosRef.current);
+      return;
+    }
+
+    let frame = 0;
+    const animate = () => {
+      const difference = targetPosRef.current - currentPosRef.current;
+      if (Math.abs(difference) < 0.001) {
+        currentPosRef.current = targetPosRef.current;
+        setCurrentPos(targetPosRef.current);
+        return;
+      }
+
+      currentPosRef.current += difference * 0.12;
+      setCurrentPos(currentPosRef.current);
+      frame = window.requestAnimationFrame(animate);
+    };
+
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
+  }, [targetPos, reducedMotion]);
+
   useEffect(
     () => () => {
       if (wheelTimerRef.current) window.clearTimeout(wheelTimerRef.current);
@@ -114,103 +138,32 @@ export function Products() {
   );
 
   useEffect(() => {
-    const section = stageRef.current?.closest('section');
-    if (!section) return;
+    const stage = stageRef.current;
+    if (!stage) return;
 
     const handleWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      if (Math.abs(event.deltaY) < 1) return;
-
-      const direction = event.deltaY > 0 ? 1 : -1;
-      const nextPosition = targetPosRef.current + direction;
-      const atEnd = nextPosition < 0 || nextPosition > productCount - 1;
-      if (atEnd) return;
-
       event.preventDefault();
-      if (wheelLockedRef.current) return;
+      if (wheelLockedRef.current || Math.abs(event.deltaY) < 1) return;
 
       wheelAccumulatorRef.current += event.deltaY;
       if (Math.abs(wheelAccumulatorRef.current) < WHEEL_DELTA_THRESHOLD) return;
 
+      const direction = wheelAccumulatorRef.current > 0 ? 1 : -1;
       wheelAccumulatorRef.current = 0;
       wheelLockedRef.current = true;
-      const boundedPosition = Math.max(0, Math.min(productCount - 1, nextPosition));
-      targetPosRef.current = boundedPosition;
-      currentPosRef.current = boundedPosition;
-      setCurrentPos(boundedPosition);
-      wheelTimerRef.current = setTimeout(() => {
-        wheelLockedRef.current = false;
-      }, WHEEL_LOCK_MS);
-    };
-
-    section.addEventListener('wheel', handleWheel, { passive: false });
-    return () => section.removeEventListener('wheel', handleWheel);
-  }, [productCount]);
-
-  useEffect(() => {
-    const section = stageRef.current?.closest('section');
-    if (!section) return;
-
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) {
-        touchStartRef.current = null;
-        return;
-      }
-      const touch = event.touches[0];
-      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-      touchGestureHandledRef.current = false;
-    };
-
-    const handleTouchMove = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      const start = touchStartRef.current;
-      if (!touch || !start || event.touches.length !== 1) return;
-
-      const deltaX = touch.clientX - start.x;
-      const deltaY = start.y - touch.clientY;
-      if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
-
-      if (touchGestureHandledRef.current) {
-        event.preventDefault();
-        return;
-      }
-
-      const direction = deltaY > 0 ? 1 : -1;
       const nextPosition = targetPosRef.current + direction;
-      if (nextPosition < 0 || nextPosition > productCount - 1) return;
-
-      event.preventDefault();
-      if (
-        Math.abs(deltaY) < WHEEL_DELTA_THRESHOLD ||
-        wheelLockedRef.current
-      ) return;
-
-      touchGestureHandledRef.current = true;
-      wheelLockedRef.current = true;
-      const boundedPosition = Math.max(0, Math.min(productCount - 1, nextPosition));
+      const boundedPosition = INFINITE_LOOP
+        ? nextPosition
+        : Math.max(0, Math.min(productCount - 1, nextPosition));
       targetPosRef.current = boundedPosition;
-      currentPosRef.current = boundedPosition;
-      setCurrentPos(boundedPosition);
+      setTargetPos(boundedPosition);
       wheelTimerRef.current = setTimeout(() => {
         wheelLockedRef.current = false;
       }, WHEEL_LOCK_MS);
     };
 
-    const resetTouch = () => {
-      touchStartRef.current = null;
-      touchGestureHandledRef.current = false;
-    };
-
-    section.addEventListener('touchstart', handleTouchStart, { passive: true });
-    section.addEventListener('touchmove', handleTouchMove, { passive: false });
-    section.addEventListener('touchend', resetTouch, { passive: true });
-    section.addEventListener('touchcancel', resetTouch, { passive: true });
-    return () => {
-      section.removeEventListener('touchstart', handleTouchStart);
-      section.removeEventListener('touchmove', handleTouchMove);
-      section.removeEventListener('touchend', resetTouch);
-      section.removeEventListener('touchcancel', resetTouch);
-    };
+    stage.addEventListener('wheel', handleWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handleWheel);
   }, [productCount]);
 
   const moveTo = (position: number) => {
@@ -218,8 +171,7 @@ export function Products() {
       ? position
       : Math.max(0, Math.min(productCount - 1, position));
     targetPosRef.current = nextPosition;
-    currentPosRef.current = nextPosition;
-    setCurrentPos(nextPosition);
+    setTargetPos(nextPosition);
   };
 
   const step = (direction: number) => {
@@ -235,7 +187,6 @@ export function Products() {
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'touch') return;
     if (event.target instanceof Element && event.target.closest('a, button')) return;
     dragRef.current = {
       pointerId: event.pointerId,
@@ -270,10 +221,7 @@ export function Products() {
 
     dragRef.current = null;
     setDragging(false);
-    const dragDistance = Math.abs(drag.lastPosition - drag.startPosition);
-    const inertia = dragDistance < 0.25
-      ? 0
-      : Math.max(-0.6, Math.min(0.6, drag.velocity * 100));
+    const inertia = Math.max(-1.2, Math.min(1.2, drag.velocity * 180));
     const destination = Math.round(targetPosRef.current + inertia);
     moveTo(destination);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -322,17 +270,28 @@ export function Products() {
         onKeyDown={handleKeyDown}
       >
         <div
-          className="relative z-10 mb-6 flex -translate-y-4 justify-center md:hidden"
-          role="status"
-          aria-label="Current product"
-          aria-live="polite"
+          className="mb-6 flex gap-2 overflow-x-auto pb-2 md:hidden"
+          role="group"
+          aria-label="Choose a product"
         >
-          <span
-            aria-current="true"
-            className="rounded-full border border-brand-400 bg-brand-500 px-4 py-2 text-sm font-semibold text-white"
-          >
-            {PRODUCTS[activeIndex].name}
-          </span>
+          {PRODUCTS.map((product, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={product.name}
+                type="button"
+                onClick={() => selectProduct(index)}
+                aria-pressed={isActive}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${
+                  isActive
+                    ? 'border-brand-400 bg-brand-500 text-white'
+                    : 'border-ink-700 bg-white/70 text-slate-600 hover:border-brand-400/50'
+                }`}
+              >
+                {product.name}
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid items-center gap-8 md:grid-cols-[0.38fr_0.62fr] md:gap-4 lg:gap-8">
@@ -382,7 +341,7 @@ export function Products() {
 
           <div
             ref={stageRef}
-            className={`relative h-[32rem] select-none touch-auto [perspective:1200px] md:h-[36rem] ${
+            className={`relative h-[32rem] select-none touch-none [perspective:1200px] md:h-[36rem] ${
               dragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
             onPointerDown={handlePointerDown}
@@ -392,6 +351,7 @@ export function Products() {
             aria-label="Product cards; scroll, drag, or use the arrow keys to navigate"
           >
             <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[28rem] -translate-y-1/2 rounded-full bg-brand-500/[0.06] blur-3xl" />
+
             {PRODUCTS.map((product, index) => {
               const delta = shortestDelta(index, currentPos, productCount);
               const distance = Math.abs(delta);
@@ -428,10 +388,7 @@ export function Products() {
                     zIndex: 100 - Math.round(distance * 10),
                     pointerEvents: distance > 2.6 ? 'none' : 'auto',
                     visibility: distance > 2.6 ? 'hidden' : 'visible',
-                    transition:
-                      reducedMotion || dragging
-                        ? 'none'
-                        : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out',
+                    transition: reducedMotion ? 'none' : 'opacity 180ms ease-out',
                   }}
                 >
                   <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-brand-500/10 blur-3xl" aria-hidden="true" />
