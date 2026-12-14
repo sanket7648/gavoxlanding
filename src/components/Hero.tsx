@@ -3,7 +3,7 @@ import { Reveal } from './Reveal';
 
 const NODE_CALLOUTS = [
   { label: 'Trading Tech', value: 'EAs & Indicators', x: 50, y: 24.1, placement: 'above' },
-  { label: 'SaaS Platforms', value: 'Cloud & PropTech', x: 70.7, y: 37, placement: 'right' },
+  { label: 'SaaS Platforms', value: 'White-Label Solutions', x: 70.7, y: 37, placement: 'right' },
   { label: 'Connectivity', value: 'Real-Time Comms', x: 70.7, y: 63, placement: 'right' },
   { label: 'Consultancy', value: 'Tech Strategy', x: 50, y: 75.9, placement: 'below' },
   { label: 'Web Engineering', value: 'Custom Web Apps', x: 29.3, y: 63, placement: 'left' },
