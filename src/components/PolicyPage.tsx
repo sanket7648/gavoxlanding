@@ -29,7 +29,7 @@ const markdownComponents: Components = {
     </p>
   ),
   ul: ({ children }) => (
-    <ul className="mb-5 ml-5 list-disc space-y-2 text-justify text-[15px] leading-7 text-slate-700 marker:text-[#00827b] sm:text-base">
+    <ul className="mb-5 ml-5 list-disc space-y-2 text-justify text-[15px] leading-7 text-slate-700 marker:text-brand-600 sm:text-base">
       {children}
     </ul>
   ),
@@ -43,7 +43,7 @@ const markdownComponents: Components = {
   a: ({ children, href }) => (
     <a
       href={href}
-      className="font-medium text-[#00766f] underline decoration-[#00766f]/30 underline-offset-4 hover:text-[#005e59]"
+      className="font-medium text-brand-600 underline decoration-brand-600/30 underline-offset-4 hover:text-brand-400"
     >
       {children}
     </a>
@@ -83,11 +83,11 @@ export function PolicyPage({ title, documentPath }: PolicyPageProps) {
 
   return (
     <main className="min-h-[70vh] bg-slate-50 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-      <article className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5">
-        <div className="border-b border-slate-200 bg-gradient-to-r from-[#edf8f7] to-white px-6 py-5 sm:px-10">
+      <article className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-xl shadow-slate-900/5">
+        <div className="border-b border-slate-200 bg-gradient-to-r from-ink-800 to-ink-900 px-6 py-5 sm:px-10">
           <a
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#006d68] transition-colors hover:text-[#004e4a]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 transition-colors hover:text-brand-400"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to home

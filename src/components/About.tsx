@@ -51,7 +51,7 @@ function AboutVisual() {
               {index < JOURNEY_STEPS.length - 1 && (
                 <span className="absolute left-[calc(50%+22px)] top-5 h-px w-[calc(100%-12px)] bg-gradient-to-r from-brand-400/60 to-brand-600/40" />
               )}
-              <span className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-brand-400/30 bg-white text-brand-600 shadow-sm">
+              <span className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-brand-400/30 bg-surface text-brand-600 shadow-sm">
                 <step.icon className="h-4 w-4" />
               </span>
               <p className="mt-3 text-xs font-semibold text-slate-900">{step.label}</p>
@@ -60,7 +60,7 @@ function AboutVisual() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-ink-700/60 bg-white/70 p-4">
+        <div className="mt-8 rounded-2xl border border-ink-700/60 bg-surface/70 p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Business momentum</p>
             <span className="rounded-full bg-brand-500/10 px-2.5 py-1 text-[10px] font-semibold text-brand-600">
@@ -70,13 +70,13 @@ function AboutVisual() {
           <svg viewBox="0 0 320 96" className="mt-4 h-24 w-full">
             <defs>
               <linearGradient id="momentumFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#00a5a5" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#00a5a5" stopOpacity="0" />
+                <stop offset="0%" stopColor="rgb(var(--brand-500))" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="rgb(var(--brand-500))" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path d="M0 78 C38 73, 48 66, 76 69 S117 53, 143 58 S180 45, 202 48 S238 29, 266 34 S296 12, 320 16 V96 H0 Z" fill="url(#momentumFill)" />
-            <path d="M0 78 C38 73, 48 66, 76 69 S117 53, 143 58 S180 45, 202 48 S238 29, 266 34 S296 12, 320 16" fill="none" stroke="#008f8c" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="320" cy="16" r="5" fill="#008f8c" />
+            <path d="M0 78 C38 73, 48 66, 76 69 S117 53, 143 58 S180 45, 202 48 S238 29, 266 34 S296 12, 320 16" fill="none" stroke="rgb(var(--brand-400))" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="320" cy="16" r="5" fill="rgb(var(--brand-400))" />
           </svg>
         </div>
 

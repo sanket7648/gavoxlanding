@@ -93,7 +93,7 @@ function Field({ label, name, required, error, children }: FieldProps) {
 }
 
 const inputClass = (hasError: boolean) =>
-  `w-full rounded-xl border bg-white/80 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 ${
+  `w-full rounded-xl border bg-surface/80 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 ${
     hasError
       ? 'border-red-500/60 focus:border-red-400 focus:ring-red-500/30'
       : 'border-ink-700/60 focus:border-brand-400/60 focus:ring-brand-500/30'
@@ -286,7 +286,7 @@ export function Contact() {
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-brand-500/30 transition-all hover:-translate-y-0.5 hover:shadow-brand-500/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand-500/30 transition-all hover:-translate-y-0.5 hover:shadow-brand-500/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 sm:w-auto"
             >
               {status === 'submitting' ? (
                 <>

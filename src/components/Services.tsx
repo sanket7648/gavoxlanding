@@ -184,7 +184,7 @@ export function Services({
           marker.classList.toggle('bg-brand-500', active);
           marker.classList.toggle('bg-slate-300', !active);
           marker.classList.toggle(
-            'shadow-[0_0_16px_rgba(0,165,165,0.65)]',
+            'shadow-[0_0_16px_var(--brand-glow)]',
             active,
           );
         }
@@ -525,7 +525,7 @@ export function Services({
           <span
             data-service-name
             aria-current="true"
-            className="rounded-full border border-brand-400 bg-brand-500 px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-full border border-brand-400 bg-brand-500 px-4 py-2 text-sm font-semibold text-brand-foreground"
             ref={mobileNameRef}
           >
             {SERVICES[activeIndex].name}
@@ -599,8 +599,8 @@ export function Services({
                   <article
                     className={`relative flex h-[410px] w-full max-w-[340px] flex-col overflow-hidden rounded-3xl border p-6 shadow-2xl shadow-slate-900/10 sm:p-8 ${
                       index === activeIndex
-                        ? 'border-brand-400/50 bg-white'
-                        : 'border-ink-700/60 bg-white/80'
+                        ? 'border-brand-400/50 bg-surface'
+                        : 'border-ink-700/60 bg-surface/80'
                     }`}
                     aria-roledescription="slide"
                     aria-label={`${index + 1} of ${serviceCount}: ${service.name}`}
@@ -640,7 +640,7 @@ export function Services({
                       ref={(element) => {
                         cardRefs.current[index] = element;
                       }}
-                      className="absolute left-1/2 top-1/2 flex h-[410px] flex-col overflow-hidden rounded-3xl border border-ink-700/60 bg-white p-6 shadow-2xl shadow-slate-900/10 sm:p-8"
+                      className="absolute left-1/2 top-1/2 flex h-[410px] flex-col overflow-hidden rounded-3xl border border-ink-700/60 bg-surface p-6 shadow-2xl shadow-slate-900/10 sm:p-8"
                       style={{
                         width: mobile ? 'min(300px, calc(100vw - 3rem))' : '340px',
                         transformStyle: 'preserve-3d',
@@ -676,7 +676,7 @@ export function Services({
       <div className="mt-5 flex items-center justify-center gap-5">
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-700/60 bg-white/70 text-slate-700 transition hover:border-brand-400/50 hover:text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-700/60 bg-surface/70 text-slate-700 transition hover:border-brand-400/50 hover:text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
           aria-label="Previous service"
           onClick={() => step(-1)}
         >
@@ -705,7 +705,7 @@ export function Services({
 
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-700/60 bg-white/70 text-slate-700 transition hover:border-brand-400/50 hover:text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-700/60 bg-surface/70 text-slate-700 transition hover:border-brand-400/50 hover:text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
           aria-label="Next service"
           onClick={() => step(1)}
         >

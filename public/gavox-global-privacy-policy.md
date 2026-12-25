@@ -1,8 +1,5 @@
 # Privacy Policy
 
-**Effective Date:** December 25, 2026\
-**Last Updated:** December 25, 2026
-
 ## 1. Introduction
 
 Welcome to Gavox Global ("we," "our," "us," or the "Company").

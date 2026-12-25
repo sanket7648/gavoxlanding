@@ -48,7 +48,7 @@ function FooterColumn({
 }) {
   return (
     <div className={className}>
-      <h3 className="text-xs font-semibold uppercase tracking-widest text-[#006d68] sm:text-sm">
+      <h3 className="text-xs font-semibold uppercase tracking-widest text-brand-600 sm:text-sm">
         {title}
       </h3>
       <div className="mt-3 flex flex-col gap-2 sm:mt-4 sm:gap-2.5">{children}</div>
@@ -91,7 +91,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#006d68]/15 bg-[#e9f5f4]">
+    <footer className="relative overflow-hidden border-t border-brand-400/20 bg-footer">
       <div className="mx-auto w-full max-w-7xl px-5 pt-9 sm:px-8 sm:pt-14 lg:px-12">
         <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4 lg:gap-12">
           <div className="col-span-2 lg:order-1 lg:col-span-1 lg:max-w-xs">
@@ -110,7 +110,7 @@ export function Footer() {
                 <a
                   key={link.href}
                   href={onLegalPage ? `/${link.href}` : link.href}
-                  className="text-sm text-slate-700 transition-colors hover:text-[#006d68]"
+                  className="text-sm text-slate-700 transition-colors hover:text-brand-300"
                 >
                   {link.label}
                 </a>
@@ -124,7 +124,7 @@ export function Footer() {
                   href={product.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-slate-700 transition-colors hover:text-[#006d68]"
+                  className="inline-flex items-center gap-1.5 text-sm text-slate-700 transition-colors hover:text-brand-300"
                 >
                   {product.name}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function Footer() {
               <a
                 key={service}
                 href={onLegalPage ? '/#services' : '#services'}
-                className="text-sm text-slate-700 transition-colors hover:text-[#006d68]"
+                className="text-sm text-slate-700 transition-colors hover:text-brand-300"
               >
                 {service}
               </a>
@@ -146,7 +146,7 @@ export function Footer() {
           </FooterColumn>
         </div>
 
-        <div className="mt-8 flex flex-col items-start gap-1.5 border-t border-[#006d68]/15 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+        <div className="mt-8 flex flex-col items-start gap-1.5 border-t border-brand-400/20 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
             <p className="text-xs text-slate-600 sm:text-sm">
               &copy; {new Date().getFullYear()} Gavox Global. All rights reserved.
@@ -154,19 +154,19 @@ export function Footer() {
             <nav aria-label="Legal" className="flex items-center gap-4">
               <a
                 href="/privacy-policy"
-                className="text-xs text-slate-600 underline decoration-slate-400/60 underline-offset-4 transition-colors hover:text-[#006d68] sm:text-sm"
+                className="text-xs text-slate-600 underline decoration-slate-400/60 underline-offset-4 transition-colors hover:text-brand-300 sm:text-sm"
               >
                 Privacy Policy
               </a>
               <a
                 href="/terms-of-service"
-                className="text-xs text-slate-600 underline decoration-slate-400/60 underline-offset-4 transition-colors hover:text-[#006d68] sm:text-sm"
+                className="text-xs text-slate-600 underline decoration-slate-400/60 underline-offset-4 transition-colors hover:text-brand-300 sm:text-sm"
               >
                 Terms of Service
               </a>
             </nav>
           </div>
-          <p className="mt-2 text-xs font-medium text-[#006d68] sm:mt-0 sm:text-sm">
+          <p className="mt-2 text-xs font-medium text-brand-600 sm:mt-0 sm:text-sm">
             Engineering Tomorrow&rsquo;s Digital Solutions.
           </p>
         </div>
@@ -183,19 +183,18 @@ export function Footer() {
             className="block h-auto w-full overflow-visible"
           >
             <defs>
-              {/* Opaque stops pre-blended against #e9f5f4 to mask internal stroke overlaps */}
               <linearGradient id={baseFillId} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#c8e2e0" />
-                <stop offset="60%" stopColor="#dbedec" />
-                <stop offset="100%" stopColor="#e9f5f4" />
+                <stop offset="0%" stopColor="var(--footer-wordmark-start)" />
+                <stop offset="60%" stopColor="var(--footer-wordmark-mid)" />
+                <stop offset="100%" stopColor="var(--footer-wordmark-end)" />
               </linearGradient>
 
               <linearGradient id={baseStrokeId} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#006d68" stopOpacity="0.2" />
-                <stop offset="30%" stopColor="#0d9488" stopOpacity="0.34" />
-                <stop offset="55%" stopColor="#0284c7" stopOpacity="0.26" />
-                <stop offset="80%" stopColor="#059669" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#006d68" stopOpacity="0.2" />
+                <stop offset="0%" stopColor="var(--footer-glow)" stopOpacity="0.2" />
+                <stop offset="30%" stopColor="var(--footer-glow-secondary)" stopOpacity="0.34" />
+                <stop offset="55%" stopColor="var(--footer-glow-blue)" stopOpacity="0.26" />
+                <stop offset="80%" stopColor="var(--footer-glow-green)" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="var(--footer-glow)" stopOpacity="0.2" />
               </linearGradient>
 
               <radialGradient
@@ -206,8 +205,8 @@ export function Footer() {
                 r="260"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop offset="0%" stopColor="#006d68" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#006d68" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--footer-glow)" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="var(--footer-glow)" stopOpacity="0" />
               </radialGradient>
 
               <radialGradient
@@ -218,9 +217,9 @@ export function Footer() {
                 r="260"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop offset="0%" stopColor="#006d68" stopOpacity="0.8" />
-                <stop offset="45%" stopColor="#14b8a6" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#006d68" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--footer-glow)" stopOpacity="0.8" />
+                <stop offset="45%" stopColor="var(--footer-glow-secondary)" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="var(--footer-glow)" stopOpacity="0" />
               </radialGradient>
 
               <linearGradient id={fadeMaskGradientId} x1="0%" y1="0%" x2="0%" y2="100%">

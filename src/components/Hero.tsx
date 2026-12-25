@@ -25,16 +25,16 @@ function NetworkVisual() {
       >
         <defs>
           <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#28c9c4" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#008f8c" stopOpacity="0.35" />
+            <stop offset="0%" stopColor="rgb(var(--brand-300))" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="rgb(var(--brand-400))" stopOpacity="0.35" />
           </linearGradient>
           <linearGradient id="nodeFill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#28c9c4" />
-            <stop offset="100%" stopColor="#007d7b" />
+            <stop offset="0%" stopColor="rgb(var(--brand-300))" />
+            <stop offset="100%" stopColor="rgb(var(--brand-600))" />
           </linearGradient>
           <radialGradient id="coreFill" cx="0.4" cy="0.35" r="0.9">
-            <stop offset="0%" stopColor="#e2f1ef" />
-            <stop offset="100%" stopColor="#ffffff" />
+            <stop offset="0%" stopColor="rgb(var(--surface))" />
+            <stop offset="100%" stopColor="rgb(var(--ink-900))" />
           </radialGradient>
         </defs>
 
@@ -49,7 +49,7 @@ function NetworkVisual() {
           <polygon
             points="200,110 268,155 268,245 200,290 132,245 132,155"
             fill="none"
-            stroke="#28c9c4"
+            stroke="rgb(var(--brand-300))"
             strokeWidth="0.7"
             opacity="0.3"
           />
@@ -67,8 +67,8 @@ function NetworkVisual() {
         </g>
 
         <circle cx="200" cy="200" r="42" fill="url(#coreFill)" stroke="url(#edge)" strokeWidth="1.5" />
-        <circle cx="200" cy="200" r="42" fill="none" stroke="#28c9c4" strokeWidth="0.6" opacity="0.5" />
-        <text x="200" y="206" textAnchor="middle" fill="#7de3df" fontSize="17" fontWeight="700" fontFamily="Sora, sans-serif">
+        <circle cx="200" cy="200" r="42" fill="none" stroke="rgb(var(--brand-300))" strokeWidth="0.6" opacity="0.5" />
+        <text x="200" y="206" textAnchor="middle" fill="rgb(var(--brand-300))" fontSize="17" fontWeight="700" fontFamily="Sora, sans-serif">
           GAVOX
         </text>
 
@@ -103,7 +103,7 @@ function NetworkVisual() {
             width="8"
             height="8"
             fill="none"
-            stroke="#008f8c"
+            stroke="rgb(var(--brand-400))"
             strokeWidth="1.2"
             opacity="0.7"
             transform={`rotate(45 ${cx} ${cy})`}
@@ -174,7 +174,7 @@ export function Hero() {
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <a
                 href="#services"
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-brand-500/30 transition-all hover:-translate-y-0.5 hover:shadow-brand-500/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-7 py-3.5 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand-500/30 transition-all hover:-translate-y-0.5 hover:shadow-brand-500/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
               >
                 Explore Our Services
                 <ArrowRight

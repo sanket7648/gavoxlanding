@@ -233,7 +233,7 @@ export function Products({
 
       <Reveal className="mx-auto max-w-[86rem]">
         <div
-          className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-4 shadow-[0_22px_65px_-24px_rgba(15,23,42,0.1)] sm:p-9 lg:px-11 lg:py-12"
+          className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-surface p-4 shadow-[0_22px_65px_-24px_rgba(15,23,42,0.1)] sm:p-9 lg:px-11 lg:py-12"
           role="region"
           aria-label="Gavox Global products"
           aria-roledescription="carousel"
@@ -284,7 +284,7 @@ export function Products({
                         }`}
                       >
                         <span
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white sm:h-9 sm:w-9"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-surface sm:h-9 sm:w-9"
                           aria-hidden="true"
                         >
                           <img
@@ -381,7 +381,7 @@ export function Products({
 
                 <a
                   href="#contact"
-                  className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:flex-initial sm:px-5 sm:py-3 sm:text-sm"
+                  className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 bg-surface px-3 py-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:flex-initial sm:px-5 sm:py-3 sm:text-sm"
                 >
                   Request a Demo
                 </a>
@@ -423,7 +423,7 @@ export function Products({
                 {/* Top Pill Bar: Centered Active Capsule on Mobile, Full Stack Row on sm+ */}
                 <div className="relative z-30 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                   <div
-                    className="inline-flex h-8 items-center gap-2.5 rounded-full border bg-white px-3.5 shadow-sm"
+                    className="inline-flex h-8 items-center gap-2.5 rounded-full border bg-surface px-3.5 shadow-sm"
                     style={{
                       backgroundColor: activeProduct.accentSoft,
                       borderColor: activeProduct.accent,
@@ -499,12 +499,12 @@ export function Products({
                 <div className="relative z-20 mt-3 pb-[26%] sm:mt-2.5 sm:pb-[24%] lg:pb-[20%]">
                   {/* Straight Large Desktop Laptop */}
                   <div className="w-[82%]">
-                    <div className="overflow-hidden rounded-t-[12px] border-[3.5px] border-b-0 border-slate-900 bg-white shadow-[0_20px_42px_-12px_rgba(15,23,42,0.34)] sm:rounded-t-[14px] sm:border-[4px] sm:border-b-0">
+                    <div className="overflow-hidden rounded-t-[12px] border-[3.5px] border-b-0 border-[#0f172a] bg-white shadow-[0_20px_42px_-12px_rgba(15,23,42,0.34)] sm:rounded-t-[14px] sm:border-[4px] sm:border-b-0">
                       <div
-                        className="flex h-[5px] items-center justify-center bg-slate-900 sm:h-[6px]"
+                        className="flex h-[5px] items-center justify-center bg-[#0f172a] sm:h-[6px]"
                         aria-hidden="true"
                       >
-                        <span className="h-[2.5px] w-[2.5px] rounded-full bg-slate-600" />
+                        <span className="h-[2.5px] w-[2.5px] rounded-full bg-[#475569]" />
                       </div>
 
                       <div className="relative w-full overflow-hidden rounded-t-[2px] bg-white">
@@ -537,10 +537,10 @@ export function Products({
 
                     {/* Metallic Laptop Base Lip */}
                     <div
-                      className="relative -ml-[2.5%] h-[7px] w-[104.5%] rounded-b-[10px] rounded-t-[2px] border-t border-white/90 bg-gradient-to-r from-slate-300 via-slate-100 to-slate-300 shadow-[0_10px_18px_-5px_rgba(15,23,42,0.3)] sm:h-[9px]"
+                      className="relative -ml-[2.5%] h-[7px] w-[104.5%] rounded-b-[10px] rounded-t-[2px] border-t border-white/90 bg-gradient-to-r from-[#cbd5e1] via-[#f1f5f9] to-[#cbd5e1] shadow-[0_10px_18px_-5px_rgba(15,23,42,0.3)] sm:h-[9px]"
                       aria-hidden="true"
                     >
-                      <div className="mx-auto h-[2.5px] w-10 rounded-b-md bg-slate-400/90 sm:w-14" />
+                      <div className="mx-auto h-[2.5px] w-10 rounded-b-md bg-[#94a3b8]/90 sm:w-14" />
                     </div>
                   </div>
 
@@ -552,10 +552,10 @@ export function Products({
                       left: '72%',
                     }}
                   >
-                    <div className="rounded-[1rem] bg-slate-900 p-[2.5px] shadow-[0_22px_40px_-8px_rgba(15,23,42,0.44)] ring-[1.5px] ring-slate-300/90 sm:rounded-[1.3rem] sm:p-[3.5px]">
+                    <div className="rounded-[1rem] bg-[#0f172a] p-[2.5px] shadow-[0_22px_40px_-8px_rgba(15,23,42,0.44)] ring-[1.5px] ring-[#cbd5e1]/90 sm:rounded-[1.3rem] sm:p-[3.5px]">
                       <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[0.85rem] bg-white sm:rounded-[1.08rem]">
                         <div
-                          className="pointer-events-none absolute left-1/2 top-1.5 z-20 h-1 w-1 -translate-x-1/2 rounded-full bg-slate-950/85 sm:top-2 sm:h-1.5 sm:w-1.5"
+                          className="pointer-events-none absolute left-1/2 top-1.5 z-20 h-1 w-1 -translate-x-1/2 rounded-full bg-[#020617]/85 sm:top-2 sm:h-1.5 sm:w-1.5"
                           aria-hidden="true"
                         />
                         {PRODUCTS.map((product, index) => (

@@ -16,7 +16,7 @@ export function BrandMark({ size = 'md' }: BrandMarkProps) {
       <img
         src="/Gavox_Global_Logo_with_Heart_Symbol.png"
         alt="Gavox Global"
-        className={`${s.image} object-contain drop-shadow-[0_0_18px_rgba(0,165,165,0.18)]`}
+        className={`${s.image} object-contain drop-shadow-[0_0_18px_var(--brand-glow)]`}
       />
     </span>
   );

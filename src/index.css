@@ -4,6 +4,80 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --ink-950: 247 251 250;
+  --ink-900: 255 255 255;
+  --ink-800: 238 246 245;
+  --ink-700: 220 234 232;
+  --ink-600: 197 216 213;
+  --brand-300: 15 129 125;
+  --brand-400: 0 143 140;
+  --brand-500: 0 165 165;
+  --brand-600: 0 125 123;
+  --brand-foreground: 15 23 42;
+  --brand-glow: rgba(0, 165, 165, 0.65);
+  --surface: 255 255 255;
+  --footer-background: 233 245 244;
+  --footer-wordmark-start: #c8e2e0;
+  --footer-wordmark-mid: #dbedec;
+  --footer-wordmark-end: #e9f5f4;
+  --footer-glow: #006d68;
+  --footer-glow-secondary: #0d9488;
+  --footer-glow-blue: #0284c7;
+  --footer-glow-green: #059669;
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+  --glass-start: rgba(255, 255, 255, 0.88);
+  --glass-end: rgba(255, 255, 255, 0.68);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink-950: 8 16 19;
+  --ink-900: 12 23 26;
+  --ink-800: 17 32 35;
+  --ink-700: 27 47 50;
+  --ink-600: 39 61 64;
+  --brand-300: 125 227 223;
+  --brand-400: 40 201 196;
+  --brand-500: 0 165 165;
+  --brand-600: 0 143 140;
+  --brand-foreground: 5 25 26;
+  --brand-glow: rgba(0, 165, 165, 0.42);
+  --surface: 17 29 32;
+  --footer-background: 9 18 21;
+  --footer-wordmark-start: #1d3639;
+  --footer-wordmark-mid: #142a2d;
+  --footer-wordmark-end: #0c1b1e;
+  --footer-glow: #006d68;
+  --footer-glow-secondary: #0d9488;
+  --footer-glow-blue: #008f8c;
+  --footer-glow-green: #14b8a6;
+  --slate-50: 10 18 20;
+  --slate-100: 17 29 32;
+  --slate-200: 39 61 64;
+  --slate-300: 61 83 86;
+  --slate-400: 110 133 136;
+  --slate-500: 148 169 171;
+  --slate-600: 190 204 205;
+  --slate-700: 220 230 230;
+  --slate-800: 237 243 243;
+  --slate-900: 248 249 250;
+  --slate-950: 255 255 255;
+  --glass-start: rgba(17, 29, 32, 0.94);
+  --glass-end: rgba(12, 23, 26, 0.84);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -26,7 +100,7 @@
   }
 
   .glass {
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68));
+    background: linear-gradient(160deg, var(--glass-start), var(--glass-end));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
