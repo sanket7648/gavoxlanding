@@ -13,6 +13,10 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const onLegalPage =
+    window.location.pathname === '/privacy-policy' ||
+    window.location.pathname === '/terms-of-service';
+  const getSectionHref = (href: string) => (onLegalPage ? `/${href}` : href);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -42,7 +46,7 @@ export function Navbar() {
         }`}
       >
         <a
-          href="#home"
+          href={onLegalPage ? '/' : '#home'}
           aria-label="Gavox Global home"
           className="shrink-0"
           onClick={() => setOpen(false)}
@@ -54,14 +58,14 @@ export function Navbar() {
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={getSectionHref(link.href)}
               className="text-sm font-medium text-slate-700 transition-colors hover:text-slate-950"
             >
               {link.label}
             </a>
           ))}
           <a
-            href="#contact"
+            href={getSectionHref('#contact')}
             className="rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-brand-500/25 transition-all hover:-translate-y-0.5 hover:shadow-brand-500/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
           >
             Let&rsquo;s Talk
@@ -85,7 +89,7 @@ export function Navbar() {
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
-                href={link.href}
+                href={getSectionHref(link.href)}
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-3 py-3 text-base font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-slate-950"
               >
@@ -93,7 +97,7 @@ export function Navbar() {
               </a>
             ))}
             <a
-              href="#contact"
+              href={getSectionHref('#contact')}
               onClick={() => setOpen(false)}
               className="mt-3 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-3 text-center text-sm font-semibold text-slate-900 shadow-lg shadow-brand-500/25"
             >

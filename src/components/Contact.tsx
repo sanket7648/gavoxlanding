@@ -203,7 +203,7 @@ export function Contact() {
                   name="fullName"
                   type="text"
                   autoComplete="name"
-                  placeholder="Jane Doe"
+                  placeholder="Your Name"
                   value={form.fullName}
                   onChange={(e) => setField('fullName', e.target.value)}
                   aria-invalid={Boolean(errors.fullName)}
@@ -217,7 +217,7 @@ export function Contact() {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="jane@company.com"
+                  placeholder="Your Email"
                   value={form.email}
                   onChange={(e) => setField('email', e.target.value)}
                   aria-invalid={Boolean(errors.email)}
@@ -320,7 +320,7 @@ export function Contact() {
                       Business Email
                     </p>
                     {/* TODO: replace with the real business email */}
-                    <p className="text-sm font-medium text-slate-700">Add business email</p>
+                    <p className="text-sm font-medium text-slate-700">gavoxglobal@gmail.com</p>
                   </div>
                 </li>
                 <li className="flex items-center gap-4">
@@ -332,7 +332,7 @@ export function Contact() {
                       Phone Number
                     </p>
                     {/* TODO: replace with the real phone number */}
-                    <p className="text-sm font-medium text-slate-700">Add phone number</p>
+                    <p className="text-sm font-medium text-slate-700">+91 9911538943</p>
                   </div>
                 </li>
                 <li className="flex items-center gap-4">
@@ -343,8 +343,7 @@ export function Contact() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Location
                     </p>
-                    {/* TODO: replace with the real location */}
-                    <p className="text-sm font-medium text-slate-700">Add location</p>
+                    <p className="text-sm font-medium text-slate-700">Vipul Business Park in Sector 48, Gurugram, Haryana 122018 </p>
                   </div>
                 </li>
               </ul>

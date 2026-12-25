@@ -59,6 +59,9 @@ function FooterColumn({
 export function Footer() {
   const rawUid = useId();
   const uid = rawUid.replace(/[^a-zA-Z0-9_-]/g, '');
+  const onLegalPage =
+    window.location.pathname === '/privacy-policy' ||
+    window.location.pathname === '/terms-of-service';
 
   const svgRef = useRef<SVGSVGElement>(null);
   const glowFillRef = useRef<SVGRadialGradientElement>(null);
@@ -106,7 +109,7 @@ export function Footer() {
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={onLegalPage ? `/${link.href}` : link.href}
                   className="text-sm text-slate-700 transition-colors hover:text-[#006d68]"
                 >
                   {link.label}
@@ -134,7 +137,7 @@ export function Footer() {
             {SERVICES.map((service) => (
               <a
                 key={service}
-                href="#services"
+                href={onLegalPage ? '/#services' : '#services'}
                 className="text-sm text-slate-700 transition-colors hover:text-[#006d68]"
               >
                 {service}
@@ -144,10 +147,26 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col items-start gap-1.5 border-t border-[#006d68]/15 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-          <p className="text-xs text-slate-600 sm:text-sm">
-            &copy; {new Date().getFullYear()} Gavox Global. All rights reserved.
-          </p>
-          <p className="text-xs font-medium text-[#006d68] sm:text-sm">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+            <p className="text-xs text-slate-600 sm:text-sm">
+              &copy; {new Date().getFullYear()} Gavox Global. All rights reserved.
+            </p>
+            <nav aria-label="Legal" className="flex items-center gap-4">
+              <a
+                href="/privacy-policy"
+                className="text-xs text-slate-600 underline decoration-slate-400/60 underline-offset-4 transition-colors hover:text-[#006d68] sm:text-sm"
+              >
+                Privacy Policy
+              </a>
+              <a
+                href="/terms-of-service"
+                className="text-xs text-slate-600 underline decoration-slate-400/60 underline-offset-4 transition-colors hover:text-[#006d68] sm:text-sm"
+              >
+                Terms of Service
+              </a>
+            </nav>
+          </div>
+          <p className="mt-2 text-xs font-medium text-[#006d68] sm:mt-0 sm:text-sm">
             Engineering Tomorrow&rsquo;s Digital Solutions.
           </p>
         </div>
