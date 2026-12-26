@@ -177,7 +177,7 @@ export function Services({
         const scale = Math.max(0.78, 1 - distance * 0.08);
         const opacity = distance > 3.2 ? 0 : Math.max(0.12, 1 - distance * 0.3);
         name.style.transform =
-          `translate3d(${x}px, calc(-50% + ${delta * 56}px), 0) scale(${scale})`;
+          `translate3d(${x}px, calc(-50% + ${delta * 76}px), 0) scale(${scale})`;
         name.style.opacity = String(opacity);
         name.style.zIndex = String(10 - Math.round(distance));
         name.setAttribute('aria-current', String(active));
@@ -538,9 +538,9 @@ export function Services({
           </span>
         </div>
 
-        <div className="grid items-center gap-2 md:grid-cols-[minmax(0,0.32fr)_minmax(0,0.68fr)]">
+        <div className="grid items-center gap-4 md:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)]">
           <div
-            className="relative hidden h-[460px] overflow-hidden md:block"
+            className="relative hidden h-[560px] overflow-hidden md:block"
             aria-label="Service names"
           >
             {SERVICES.map((service, index) => {
@@ -554,7 +554,7 @@ export function Services({
                   }}
                   type="button"
                   data-service-name
-                  className="absolute left-0 top-1/2 flex w-full items-center gap-4 text-left text-slate-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 hover:text-slate-800"
+                  className="absolute left-0 top-1/2 flex w-full items-center gap-4 pr-5 text-left text-slate-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 hover:text-slate-800"
                   aria-current={active ? 'true' : undefined}
                   onClick={() => {
                     if (suppressClickRef.current) {
@@ -569,7 +569,7 @@ export function Services({
                     className="h-2.5 w-2.5 shrink-0 scale-75 rounded-full bg-slate-300 transition-all"
                     aria-hidden="true"
                   />
-                  <span className="font-display text-xl font-bold tracking-tight lg:text-2xl">
+                  <span className="font-display text-lg font-bold tracking-tight xl:text-xl">
                     {service.name}
                   </span>
                   <span
