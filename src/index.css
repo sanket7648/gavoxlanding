@@ -78,6 +78,18 @@
   --glass-end: rgba(12, 23, 26, 0.84);
 }
 
+.brand-mark-image-dark {
+  display: none;
+}
+
+[data-theme='dark'] .brand-mark-image-light {
+  display: none;
+}
+
+[data-theme='dark'] .brand-mark-image-dark {
+  display: block;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

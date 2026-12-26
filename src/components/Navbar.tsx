@@ -4,6 +4,15 @@ import { BrandMark } from './BrandMark';
 
 type Theme = 'light' | 'dark';
 
+function getInitialTheme(): Theme {
+  const savedTheme = window.localStorage.getItem('theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    return savedTheme;
+  }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
@@ -15,9 +24,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>(() =>
-    window.localStorage.getItem('theme') === 'dark' ? 'dark' : 'light',
-  );
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const onLegalPage =
     window.location.pathname === '/privacy-policy' ||
     window.location.pathname === '/terms-of-service';
@@ -26,7 +33,6 @@ export function Navbar() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    window.localStorage.setItem('theme', theme);
   }, [theme]);
 
   useEffect(() => {
@@ -41,7 +47,11 @@ export function Navbar() {
       type="button"
       className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-400/30 bg-surface/70 text-brand-600 transition-colors hover:bg-brand-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-      onClick={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))}
+      onClick={() => {
+        const nextTheme = theme === 'light' ? 'dark' : 'light';
+        window.localStorage.setItem('theme', nextTheme);
+        setTheme(nextTheme);
+      }}
     >
       {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
     </button>
