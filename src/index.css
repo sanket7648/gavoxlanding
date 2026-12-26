@@ -4,8 +4,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light dark;
+:root,
+[data-theme='light'] {
+  color-scheme: light;
   --ink-950: 247 251 250;
   --ink-900: 255 255 255;
   --ink-800: 238 246 245;

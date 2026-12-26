@@ -3,19 +3,40 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 
 type Theme = 'light' | 'dark';
+type ThemePreference = 'manual' | 'system';
 
-function getInitialTheme(): Theme {
-  const theme = document.documentElement.dataset.theme;
-  if (theme === 'light' || theme === 'dark') return theme;
+const THEME_STORAGE_KEY = 'theme-preference';
+
+function readSavedTheme(): Theme | null {
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null;
+  } catch (error) {
+    console.error('Unable to read the saved theme preference.', error);
+    return null;
+  }
+}
+
+function getSystemTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function applyTheme(theme: Theme) {
+function getInitialTheme(): Theme {
+  const savedTheme = readSavedTheme();
+  if (savedTheme) return savedTheme;
+  const theme = document.documentElement.dataset.theme;
+  if (theme === 'light' || theme === 'dark') return theme;
+  return getSystemTheme();
+}
+
+function applyTheme(theme: Theme, preference: ThemePreference) {
   const root = document.documentElement;
   root.dataset.theme = theme;
+  root.dataset.themePreference = preference;
+  root.classList.toggle('dark', theme === 'dark');
   root.style.colorScheme = theme;
   root.style.backgroundColor = theme === 'dark' ? '#081013' : '#f7fbfa';
-  document.body.style.colorScheme = theme;
+  if (document.body) document.body.style.colorScheme = theme;
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', theme === 'dark' ? '#081013' : '#f7fbfa');
@@ -34,7 +55,8 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const hasManualThemePreference = useRef(
-    document.documentElement.dataset.themePreference === 'manual',
+    document.documentElement.dataset.themePreference === 'manual' ||
+      readSavedTheme() !== null,
   );
   const themePersistenceUnavailable = useRef(false);
   const onLegalPage =
@@ -43,7 +65,7 @@ export function Navbar() {
   const getSectionHref = (href: string) => (onLegalPage ? `/${href}` : href);
 
   useLayoutEffect(() => {
-    applyTheme(theme);
+    applyTheme(theme, hasManualThemePreference.current ? 'manual' : 'system');
   }, [theme]);
 
   useEffect(() => {
@@ -56,17 +78,7 @@ export function Navbar() {
   useEffect(() => {
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const onSystemThemeChange = (event: MediaQueryListEvent) => {
-      let savedTheme: string | null;
-      try {
-        savedTheme = window.localStorage.getItem('theme-preference');
-      } catch (error) {
-        console.error('Unable to read the saved theme preference.', error);
-        if (hasManualThemePreference.current) return;
-        setTheme(event.matches ? 'dark' : 'light');
-        return;
-      }
-
-      if (savedTheme === 'light' || savedTheme === 'dark') {
+      if (readSavedTheme()) {
         hasManualThemePreference.current = true;
         return;
       }
@@ -74,12 +86,36 @@ export function Navbar() {
       if (themePersistenceUnavailable.current && hasManualThemePreference.current) return;
 
       hasManualThemePreference.current = false;
-      document.documentElement.dataset.themePreference = 'system';
-      setTheme(event.matches ? 'dark' : 'light');
+      const nextTheme = event.matches ? 'dark' : 'light';
+      applyTheme(nextTheme, 'system');
+      setTheme(nextTheme);
+    };
+
+    const onStorageChange = (event: StorageEvent) => {
+      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
+
+      const savedTheme = readSavedTheme();
+      if (savedTheme) {
+        hasManualThemePreference.current = true;
+        themePersistenceUnavailable.current = false;
+        applyTheme(savedTheme, 'manual');
+        setTheme(savedTheme);
+        return;
+      }
+
+      hasManualThemePreference.current = false;
+      themePersistenceUnavailable.current = false;
+      const nextTheme = getSystemTheme();
+      applyTheme(nextTheme, 'system');
+      setTheme(nextTheme);
     };
 
     systemTheme.addEventListener('change', onSystemThemeChange);
-    return () => systemTheme.removeEventListener('change', onSystemThemeChange);
+    window.addEventListener('storage', onStorageChange);
+    return () => {
+      systemTheme.removeEventListener('change', onSystemThemeChange);
+      window.removeEventListener('storage', onStorageChange);
+    };
   }, []);
 
   const themeToggle = (
@@ -90,11 +126,10 @@ export function Navbar() {
       onClick={() => {
         const nextTheme = theme === 'light' ? 'dark' : 'light';
         hasManualThemePreference.current = true;
-        document.documentElement.dataset.themePreference = 'manual';
-        applyTheme(nextTheme);
+        applyTheme(nextTheme, 'manual');
         setTheme(nextTheme);
         try {
-          window.localStorage.setItem('theme-preference', nextTheme);
+          window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
           themePersistenceUnavailable.current = false;
         } catch (error) {
           themePersistenceUnavailable.current = true;

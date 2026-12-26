@@ -23,10 +23,12 @@
             : window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
-        document.documentElement.dataset.theme = initialTheme;
-        document.documentElement.dataset.themePreference = hasSavedTheme ? 'manual' : 'system';
-        document.documentElement.style.colorScheme = initialTheme;
-        document.documentElement.style.backgroundColor =
+        const root = document.documentElement;
+        root.dataset.theme = initialTheme;
+        root.dataset.themePreference = hasSavedTheme ? 'manual' : 'system';
+        root.classList.toggle('dark', initialTheme === 'dark');
+        root.style.colorScheme = initialTheme;
+        root.style.backgroundColor =
           initialTheme === 'dark' ? '#081013' : '#f7fbfa';
         document.querySelector('meta[name="theme-color"]')?.setAttribute(
           'content',
