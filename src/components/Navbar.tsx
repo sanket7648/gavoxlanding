@@ -34,9 +34,9 @@ function applyTheme(theme: Theme, preference: ThemePreference) {
   root.dataset.theme = theme;
   root.dataset.themePreference = preference;
   root.classList.toggle('dark', theme === 'dark');
-  root.style.colorScheme = theme;
+  root.style.colorScheme = `${theme} only`;
   root.style.backgroundColor = theme === 'dark' ? '#081013' : '#f7fbfa';
-  if (document.body) document.body.style.colorScheme = theme;
+  if (document.body) document.body.style.colorScheme = `${theme} only`;
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', theme === 'dark' ? '#081013' : '#f7fbfa');

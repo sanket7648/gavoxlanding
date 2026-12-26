@@ -27,7 +27,7 @@
         root.dataset.theme = initialTheme;
         root.dataset.themePreference = hasSavedTheme ? 'manual' : 'system';
         root.classList.toggle('dark', initialTheme === 'dark');
-        root.style.colorScheme = initialTheme;
+        root.style.colorScheme = `${initialTheme} only`;
         root.style.backgroundColor =
           initialTheme === 'dark' ? '#081013' : '#f7fbfa';
         document.querySelector('meta[name="theme-color"]')?.setAttribute(

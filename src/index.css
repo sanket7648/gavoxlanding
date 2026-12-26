@@ -6,7 +6,7 @@
 
 :root,
 [data-theme='light'] {
-  color-scheme: light;
+  color-scheme: light only;
   --ink-950: 247 251 250;
   --ink-900: 255 255 255;
   --ink-800: 238 246 245;
@@ -43,7 +43,7 @@
 }
 
 [data-theme='dark'] {
-  color-scheme: dark;
+  color-scheme: dark only;
   --ink-950: 8 16 19;
   --ink-900: 12 23 26;
   --ink-800: 17 32 35;
