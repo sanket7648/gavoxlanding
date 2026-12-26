@@ -1,8 +1,25 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 
 type Theme = 'light' | 'dark';
+
+function getInitialTheme(): Theme {
+  const theme = document.documentElement.dataset.theme;
+  if (theme === 'light' || theme === 'dark') return theme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  root.style.backgroundColor = theme === 'dark' ? '#081013' : '#f7fbfa';
+  document.body.style.colorScheme = theme;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', theme === 'dark' ? '#081013' : '#f7fbfa');
+}
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -15,22 +32,18 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>(() =>
-    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const hasManualThemePreference = useRef(
+    document.documentElement.dataset.themePreference === 'manual',
   );
+  const themePersistenceUnavailable = useRef(false);
   const onLegalPage =
     window.location.pathname === '/privacy-policy' ||
     window.location.pathname === '/terms-of-service';
   const getSectionHref = (href: string) => (onLegalPage ? `/${href}` : href);
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    document.documentElement.style.backgroundColor =
-      theme === 'dark' ? '#081013' : '#f7fbfa';
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#081013' : '#f7fbfa');
+    applyTheme(theme);
   }, [theme]);
 
   useEffect(() => {
@@ -43,10 +56,26 @@ export function Navbar() {
   useEffect(() => {
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const onSystemThemeChange = (event: MediaQueryListEvent) => {
-      const savedTheme = window.localStorage.getItem('theme-preference');
-      if (savedTheme !== 'light' && savedTheme !== 'dark') {
+      let savedTheme: string | null;
+      try {
+        savedTheme = window.localStorage.getItem('theme-preference');
+      } catch (error) {
+        console.error('Unable to read the saved theme preference.', error);
+        if (hasManualThemePreference.current) return;
         setTheme(event.matches ? 'dark' : 'light');
+        return;
       }
+
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        hasManualThemePreference.current = true;
+        return;
+      }
+
+      if (themePersistenceUnavailable.current && hasManualThemePreference.current) return;
+
+      hasManualThemePreference.current = false;
+      document.documentElement.dataset.themePreference = 'system';
+      setTheme(event.matches ? 'dark' : 'light');
     };
 
     systemTheme.addEventListener('change', onSystemThemeChange);
@@ -60,8 +89,17 @@ export function Navbar() {
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
       onClick={() => {
         const nextTheme = theme === 'light' ? 'dark' : 'light';
-        window.localStorage.setItem('theme-preference', nextTheme);
+        hasManualThemePreference.current = true;
+        document.documentElement.dataset.themePreference = 'manual';
+        applyTheme(nextTheme);
         setTheme(nextTheme);
+        try {
+          window.localStorage.setItem('theme-preference', nextTheme);
+          themePersistenceUnavailable.current = false;
+        } catch (error) {
+          themePersistenceUnavailable.current = true;
+          console.error('Unable to save the theme preference.', error);
+        }
       }}
     >
       {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}

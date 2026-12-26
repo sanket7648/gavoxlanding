@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --ink-950: 247 251 250;
   --ink-900: 255 255 255;
   --ink-800: 238 246 245;

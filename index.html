@@ -10,14 +10,21 @@
     <meta name="theme-color" content="#f7fbfa" />
     <script>
       (() => {
-        const savedTheme = window.localStorage.getItem('theme-preference');
+        let savedTheme = null;
+        try {
+          savedTheme = window.localStorage.getItem('theme-preference');
+        } catch (error) {
+          console.error('Unable to read the saved theme preference.', error);
+        }
+        const hasSavedTheme = savedTheme === 'light' || savedTheme === 'dark';
         const initialTheme =
-          savedTheme === 'light' || savedTheme === 'dark'
+          hasSavedTheme
             ? savedTheme
             : window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
         document.documentElement.dataset.theme = initialTheme;
+        document.documentElement.dataset.themePreference = hasSavedTheme ? 'manual' : 'system';
         document.documentElement.style.colorScheme = initialTheme;
         document.documentElement.style.backgroundColor =
           initialTheme === 'dark' ? '#081013' : '#f7fbfa';
