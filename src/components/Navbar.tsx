@@ -4,15 +4,6 @@ import { BrandMark } from './BrandMark';
 
 type Theme = 'light' | 'dark';
 
-function getInitialTheme(): Theme {
-  const savedTheme = window.localStorage.getItem('theme');
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    return savedTheme;
-  }
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
@@ -24,7 +15,9 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  );
   const onLegalPage =
     window.location.pathname === '/privacy-policy' ||
     window.location.pathname === '/terms-of-service';
@@ -33,6 +26,11 @@ export function Navbar() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.backgroundColor =
+      theme === 'dark' ? '#081013' : '#f7fbfa';
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#081013' : '#f7fbfa');
   }, [theme]);
 
   useEffect(() => {
@@ -42,6 +40,19 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSystemThemeChange = (event: MediaQueryListEvent) => {
+      const savedTheme = window.localStorage.getItem('theme-preference');
+      if (savedTheme !== 'light' && savedTheme !== 'dark') {
+        setTheme(event.matches ? 'dark' : 'light');
+      }
+    };
+
+    systemTheme.addEventListener('change', onSystemThemeChange);
+    return () => systemTheme.removeEventListener('change', onSystemThemeChange);
+  }, []);
+
   const themeToggle = (
     <button
       type="button"
@@ -49,7 +60,7 @@ export function Navbar() {
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
       onClick={() => {
         const nextTheme = theme === 'light' ? 'dark' : 'light';
-        window.localStorage.setItem('theme', nextTheme);
+        window.localStorage.setItem('theme-preference', nextTheme);
         setTheme(nextTheme);
       }}
     >

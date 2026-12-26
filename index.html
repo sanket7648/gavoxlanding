@@ -8,6 +8,25 @@
       content="Gavox Global is a technology solutions company delivering software development, financial technology, trading automation, SaaS platforms and technical consultancy."
     />
     <meta name="theme-color" content="#f7fbfa" />
+    <script>
+      (() => {
+        const savedTheme = window.localStorage.getItem('theme-preference');
+        const initialTheme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = initialTheme;
+        document.documentElement.style.colorScheme = initialTheme;
+        document.documentElement.style.backgroundColor =
+          initialTheme === 'dark' ? '#081013' : '#f7fbfa';
+        document.querySelector('meta[name="theme-color"]')?.setAttribute(
+          'content',
+          initialTheme === 'dark' ? '#081013' : '#f7fbfa',
+        );
+      })();
+    </script>
     <meta property="og:title" content="Gavox Global — Technology. Innovation. Digital Solutions." />
     <meta
       property="og:description"
