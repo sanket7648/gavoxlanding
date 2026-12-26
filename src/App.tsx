@@ -2,7 +2,9 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Services } from './components/Services';
+import { HowWeWork } from './components/HowWeWork';
 import { Products } from './components/Products';
+import { TechnologyExpertise } from './components/TechnologyExpertise';
 import { WhyChoose } from './components/WhyChoose';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -13,7 +15,7 @@ function LegalPage() {
     return (
       <PolicyPage
         title="Privacy Policy"
-        documentPath="/gavox-global-privacy-policy.md"
+        documentPath="/privacy-policy.md"
       />
     );
   }
@@ -22,7 +24,7 @@ function LegalPage() {
     return (
       <PolicyPage
         title="Terms of Service"
-        documentPath="/gavox-global-terms-of-service.md"
+        documentPath="/terms-of-service.md"
       />
     );
   }
@@ -43,15 +45,11 @@ export default function App() {
       ) : (
         <main>
           <Hero />
-          <About />
-          <div className="relative">
-            <div
-              className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-px max-w-4xl bg-gradient-to-r from-transparent via-white/15 to-transparent"
-              aria-hidden="true"
-            />
-            <Services />
-          </div>
+          <Services />
+          <HowWeWork />
           <Products />
+          <About />
+          <TechnologyExpertise />
           <WhyChoose />
           <Contact />
         </main>

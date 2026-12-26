@@ -11,12 +11,12 @@ const HIGHLIGHTS = [
   {
     icon: Rocket,
     title: 'Scalable Digital Solutions',
-    description: 'Systems designed to grow with your business, from first release to global scale.',
+    description: 'Architecture planned around your current needs and future growth.',
   },
   {
     icon: ShieldCheck,
     title: 'Reliable Technical Partnership',
-    description: 'Dependable delivery and support you can count on, long after launch day.',
+    description: 'Development, deployment and ongoing support tailored to your requirements.',
   },
 ];
 
@@ -97,7 +97,7 @@ export function About() {
           <Reveal>
             <p className="text-sm font-semibold uppercase tracking-widest text-brand-400">About Gavox Global</p>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
-              Technology Solutions. <span className="text-gradient">Without Boundaries.</span>
+              Practical Technology. <span className="text-gradient">Scalable Solutions.</span>
             </h2>
             <p className="mt-6 max-w-xl text-justify text-lg leading-relaxed text-slate-500">
               Gavox Global is a technology-driven company focused on delivering innovative

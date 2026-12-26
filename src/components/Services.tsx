@@ -13,6 +13,7 @@ import {
   Cloud,
   Code2,
   LifeBuoy,
+  Monitor,
   Sigma,
   type LucideIcon,
 } from 'lucide-react';
@@ -33,51 +34,56 @@ interface ServicesProps {
 
 const SERVICES: Service[] = [
   {
+    icon: Code2,
+    name: 'Custom Software Development',
+    description:
+      'Build business applications, tailored systems and APIs around your requirements.',
+    deliverables: ['Business applications', 'Custom systems', 'API integrations'],
+    href: '#contact',
+  },
+  {
     icon: ChartCandlestick,
     name: 'MetaTrader EA Development',
-    description:
-      'Turn your trading strategy into a reliable automated workflow, tailored for MetaTrader.',
-    deliverables: ['Expert Advisors', 'Strategy automation', 'MT4 & MT5'],
-    href: '#contact',
-  },
-  {
-    icon: Code2,
-    name: 'Website Development',
-    description:
-      'Build a fast, responsive web presence that makes your product clear and easy to use.',
-    deliverables: ['Custom websites', 'Responsive UI', 'Web applications'],
-    href: '#contact',
-  },
-  {
-    icon: Cloud,
-    name: 'SaaS Solutions',
-    description:
-      'Bring your software product to life with a scalable foundation built around your users.',
-    deliverables: ['Product development', 'Cloud architecture', 'Integrations'],
-    href: '#contact',
-  },
-  {
-    icon: Briefcase,
-    name: 'Technology Consultancy',
-    description:
-      'Make confident technology decisions with practical guidance from discovery to delivery.',
-    deliverables: ['Technical strategy', 'Architecture reviews', 'Product roadmaps'],
-    href: '#contact',
-  },
-  {
-    icon: LifeBuoy,
-    name: 'Software Technical Support',
-    description:
-      'Keep essential software dependable with responsive maintenance and expert troubleshooting.',
-    deliverables: ['Ongoing maintenance', 'Issue resolution', 'Performance tuning'],
+    description: 'Develop MT4/MT5 Expert Advisors and strategy automation from your specifications.',
+    deliverables: ['MT4/MT5', 'Expert Advisors', 'Strategy automation'],
     href: '#contact',
   },
   {
     icon: Sigma,
-    name: 'TradingView Indicators',
+    name: 'TradingView & Pine Script Development',
+    description: 'Create TradingView indicators, strategies, alerts and automation integrations.',
+    deliverables: ['Indicators & strategies', 'Alerts', 'Automation integrations'],
+    href: '#contact',
+  },
+  {
+    icon: Monitor,
+    name: 'Website & Web Application Development',
+    description: 'Develop responsive corporate websites, portals and web applications.',
+    deliverables: ['Corporate websites', 'Portals', 'Web applications'],
+    href: '#contact',
+  },
+  {
+    icon: Cloud,
+    name: 'SaaS Product Development',
     description:
-      'Create custom trading indicators that translate your analysis into useful platform tools.',
-    deliverables: ['Custom indicators', 'TradingView tools', 'Platform integration'],
+      'Plan and build SaaS products with multi-tenant, subscription and cloud architecture considerations.',
+    deliverables: ['Multi-tenant platforms', 'Subscriptions', 'Cloud architecture'],
+    href: '#contact',
+  },
+  {
+    icon: Briefcase,
+    name: 'Technology Consulting',
+    description:
+      'Get architecture reviews, product planning and technical assessments for technology decisions.',
+    deliverables: ['Architecture', 'Product planning', 'Technical assessments'],
+    href: '#contact',
+  },
+  {
+    icon: LifeBuoy,
+    name: 'Software Maintenance & Support',
+    description:
+      'Troubleshooting, maintenance and optimization scoped to your agreed support plan.',
+    deliverables: ['Troubleshooting', 'Maintenance', 'Optimization'],
     href: '#contact',
   },
 ];
@@ -498,7 +504,7 @@ export function Services({
           Services that move your business forward
         </h2>
         <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-          Thoughtful technology, expert execution, and support for every stage of your journey.
+          Thoughtful technology and expert execution, with support scoped to your project needs.
         </p>
       </header>
 

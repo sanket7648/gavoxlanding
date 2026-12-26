@@ -94,7 +94,7 @@ export function PolicyPage({ title, documentPath }: PolicyPageProps) {
           </a>
         </div>
 
-        <div className="px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
+        <div className="px-6 py-8 text-justify sm:px-10 sm:py-10 lg:px-14">
           {error ? (
             <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               This document could not be loaded. Please try again.

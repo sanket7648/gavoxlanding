@@ -17,7 +17,7 @@ const FEATURES: Feature[] = [
   {
     icon: Layers,
     title: 'End-to-End Solutions',
-    description: 'From initial planning and development to deployment and ongoing support.',
+    description: 'From planning and development through deployment, with support defined by the agreed scope.',
   },
   {
     icon: Lightbulb,
@@ -26,8 +26,8 @@ const FEATURES: Feature[] = [
   },
   {
     icon: Handshake,
-    title: 'Long-Term Partnership',
-    description: 'Committed to building reliable solutions and supporting clients beyond delivery.',
+    title: 'Technical Partnership',
+    description: 'Support and maintenance follow the agreed scope and support plan.',
   },
 ];
 

@@ -12,6 +12,7 @@ interface Product {
   url: string;
   description: string;
   logo: string;
+  darkLogo?: string;
   logoClassName: string;
   accent: string;
   accentSoft: string;
@@ -34,6 +35,7 @@ const PRODUCTS: Product[] = [
     description:
       'Manage property operations, tenant relationships, and rental workflows in one streamlined platform.',
     logo: '/nestni.png',
+    darkLogo: '/nestni_logo-dark.png',
     logoClassName: 'h-6 w-6',
     accent: '#008f83',
     accentSoft: 'rgba(0, 143, 131, 0.12)',
@@ -60,8 +62,9 @@ const PRODUCTS: Product[] = [
     name: 'FXBotify',
     url: 'https://fxbotify.com',
     description:
-      'Forex trading automation and technology designed to support more consistent trading workflows.',
+      'Forex trading automation and technology for automated, rule-based trading workflows.',
     logo: '/fxbot.png',
+    darkLogo: '/fxbotify_logo-dark.png',
     logoClassName: 'h-4 w-10',
     accent: '#10b981',
     accentSoft: 'rgba(16, 185, 129, 0.12)',
@@ -75,6 +78,25 @@ const PRODUCTS: Product[] = [
 
 const TRANSITION_MS = 420;
 const DEFAULT_AUTOPLAY_MS = 5200;
+
+function ProductLogo({ product }: { product: Product }) {
+  const darkLogo = product.darkLogo ?? product.logo;
+
+  return (
+    <>
+      <img
+        src={product.logo}
+        alt=""
+        className={`product-logo-light object-contain ${product.logoClassName}`}
+      />
+      <img
+        src={darkLogo}
+        alt=""
+        className={`product-logo-dark object-contain ${product.logoClassName}`}
+      />
+    </>
+  );
+}
 
 function wrapIndex(index: number, length: number) {
   return ((index % length) + length) % length;
@@ -287,11 +309,7 @@ export function Products({
                           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-surface sm:h-9 sm:w-9"
                           aria-hidden="true"
                         >
-                          <img
-                            src={product.logo}
-                            alt=""
-                            className={`object-contain ${product.logoClassName}`}
-                          />
+                          <ProductLogo product={product} />
                         </span>
 
                         <span className="truncate font-display text-sm font-bold tracking-tight text-slate-900 sm:text-base">
@@ -433,11 +451,7 @@ export function Products({
                       className="flex shrink-0 items-center justify-center"
                       aria-hidden="true"
                     >
-                      <img
-                        src={activeProduct.logo}
-                        alt=""
-                        className={`object-contain ${activeProduct.logoClassName}`}
-                      />
+                      <ProductLogo product={activeProduct} />
                     </span>
                     <span
                       className="font-display text-xs font-bold tracking-tight sm:text-[13px]"
@@ -478,11 +492,7 @@ export function Products({
                           className="flex shrink-0 items-center justify-center"
                           aria-hidden="true"
                         >
-                          <img
-                            src={product.logo}
-                            alt=""
-                            className={`object-contain ${product.logoClassName}`}
-                          />
+                          <ProductLogo product={product} />
                         </span>
                         <span
                           className="font-display text-xs font-semibold tracking-tight"

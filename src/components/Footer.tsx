@@ -23,12 +23,13 @@ const NAV_LINKS = [
 ];
 
 const SERVICES = [
+  'Custom Software Development',
   'MetaTrader EA Development',
-  'Website Development',
-  'SaaS Solutions',
-  'Consultancy Services',
-  'Software Technical Support',
-  'TradingView Indicator Development',
+  'TradingView & Pine Script Development',
+  'Website & Web Application Development',
+  'SaaS Product Development',
+  'Technology Consulting',
+  'Software Maintenance & Support',
 ];
 
 const PRODUCTS = [
@@ -100,7 +101,7 @@ export function Footer() {
             </div>
             <p className="mt-3 text-justify text-sm leading-relaxed text-slate-700 sm:mt-4">
               A technology solutions company delivering software development, financial
-              technology, SaaS platforms and technical consultancy to businesses worldwide.
+              technology, SaaS platforms and technology consulting to businesses worldwide.
             </p>
           </div>
 

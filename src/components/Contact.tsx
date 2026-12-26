@@ -13,12 +13,13 @@ import { Section } from './Section';
 import { submitInquiry } from '../lib/formspree';
 
 const SERVICE_OPTIONS = [
+  'Custom Software Development',
   'MetaTrader EA Development',
-  'Website Development',
-  'SaaS Solutions',
-  'Consultancy Services',
-  'Software Technical Support',
-  'TradingView Indicator Development',
+  'TradingView & Pine Script Development',
+  'Website & Web Application Development',
+  'SaaS Product Development',
+  'Technology Consulting',
+  'Software Maintenance & Support',
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -159,7 +160,7 @@ export function Contact() {
         </h2>
         <p className="mt-4 text-center text-lg leading-relaxed text-slate-600">
           Whether you&rsquo;re looking to develop a trading solution, build a SaaS product,
-          modernize your website, or need expert technology consultancy, Gavox Global is ready
+          modernize your website, or need technology consulting, Gavox Global is ready
           to help.
         </p>
       </Reveal>
@@ -180,7 +181,7 @@ export function Contact() {
                 <div>
                   <p className="text-sm font-semibold text-emerald-700">Inquiry sent successfully.</p>
                   <p className="mt-1 text-sm text-emerald-700/80">
-                    Thank you for reaching out — the Gavox Global team will get back to you shortly.
+                    Thank you for reaching out — your inquiry has been sent.
                   </p>
                 </div>
               </div>
@@ -240,7 +241,7 @@ export function Contact() {
                 />
               </Field>
 
-              <Field label="Service Interested In" name="service" required error={errors.service}>
+              <Field label="Select a Service" name="service" required error={errors.service}>
                 <select
                   id="contact-service"
                   name="service"
@@ -308,7 +309,7 @@ export function Contact() {
             <div className="glass rounded-2xl border border-ink-700/60 p-7">
               <h3 className="font-display text-lg font-semibold text-slate-900">Contact Information</h3>
               <p className="mt-2 text-sm text-slate-600">
-                Reach out directly — we respond to every business inquiry.
+                Contact our team to discuss your requirements.
               </p>
               <ul className="mt-6 space-y-5">
                 <li className="flex items-center gap-4">
@@ -343,7 +344,7 @@ export function Contact() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Location
                     </p>
-                    <p className="text-sm font-medium text-slate-700">Vipul Business Park in Sector 48, Gurugram, Haryana 122018 </p>
+                    <p className="text-sm font-medium text-slate-700">Vipul Business Park, Sector 48, Gurugram, Haryana 122018</p>
                   </div>
                 </li>
               </ul>
@@ -360,7 +361,7 @@ export function Contact() {
                 </h3>
                 <p className="mt-2 text-justify text-sm leading-relaxed text-slate-600">
                   Every engagement starts with a conversation. Share your idea and we&rsquo;ll
-                  map the fastest path from concept to a production-ready solution.
+                  work with you to define a practical roadmap from concept to deployment.
                 </p>
               </div>
             </div>
