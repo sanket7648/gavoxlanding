@@ -158,11 +158,11 @@
 }
 
 .tech-marquee-left .tech-marquee-track {
-  animation: tech-marquee-left 48s linear infinite;
+  animation: tech-marquee-left 32s linear infinite;
 }
 
 .tech-marquee-right .tech-marquee-track {
-  animation: tech-marquee-right 54s linear infinite;
+  animation: tech-marquee-right 36s linear infinite;
 }
 
 .tech-marquee:hover .tech-marquee-track {
